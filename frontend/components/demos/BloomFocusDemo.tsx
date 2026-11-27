@@ -1,29 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Bone, Rocket, Fish, WandSparkles, Smile, SmilePlus, PartyPopper, Moon, Frown, Angry, Star, Brain, TrafficCone, Circle, type LucideIcon } from "lucide-react";
 import { buttonClass, demoBoxClass, demoLabelClass } from "@/components/ui";
 
-const heroes: [string, string][] = [
-  ["🦖", "Rexy Roarson"],
-  ["🚀", "Captain Blastoff"],
-  ["🐬", "Splash Dash"],
-  ["🦄", "Sparkle Hoof"],
+const heroes: [LucideIcon, string][] = [
+  [Bone, "Rexy Roarson"],
+  [Rocket, "Captain Blastoff"],
+  [Fish, "Splash Dash"],
+  [WandSparkles, "Sparkle Hoof"],
 ];
 
-const feelings: [string, string, boolean][] = [
-  ["😊", "Happy", true],
-  ["😌", "Calm", true],
-  ["🤩", "Excited", true],
-  ["😴", "Tired", false],
-  ["😟", "Worried", false],
-  ["😠", "Grumpy", false],
+const feelings: [LucideIcon, string, boolean][] = [
+  [Smile, "Happy", true],
+  [SmilePlus, "Calm", true],
+  [PartyPopper, "Excited", true],
+  [Moon, "Tired", false],
+  [Frown, "Worried", false],
+  [Angry, "Grumpy", false],
 ];
 
-const today: [string, string][] = [
-  ["⭐ Tap the Stars", "Sustained attention"],
-  ["🧠 Memory Sequence", "Working memory"],
-  ["🚦 Go / No-Go", "Impulse control"],
-  ["🔵 Find the Blue", "Visual attention"],
+const today: [LucideIcon, string, string][] = [
+  [Star, "Tap the Stars", "Sustained attention"],
+  [Brain, "Memory Sequence", "Working memory"],
+  [TrafficCone, "Go / No-Go", "Impulse control"],
+  [Circle, "Find the Blue", "Visual attention"],
 ];
 
 const phases = [
@@ -52,12 +53,10 @@ function Breathing() {
   );
 }
 
-function HeroSays({ emoji, children }: { emoji: string; children: React.ReactNode }) {
+function HeroSays({ icon: Artwork, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="text-4xl leading-none sm:text-5xl" aria-hidden="true">
-        {emoji}
-      </span>
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface text-ink" aria-hidden="true"><Artwork size={26} strokeWidth={1.75} /></span>
       <span className="rounded-[18px] rounded-tl-[4px] bg-surface px-4 py-3 font-bold">{children}</span>
     </div>
   );
@@ -65,12 +64,17 @@ function HeroSays({ emoji, children }: { emoji: string; children: React.ReactNod
 
 function TodayGames() {
   return (
-    <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
-      {today.map(([g, s]) => (
-        <div key={g} className="rounded-2xl bg-surface p-3 text-[0.92rem] font-extrabold">
-          {g}
-          <small className="block font-semibold text-muted">{s}</small>
-        </div>
+    <div className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-2">
+      {today.map(([Artwork, g, s]) => (
+        <article key={g} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-accent/15 bg-surface p-3">
+          <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-accent-soft text-ink">
+            <Artwork size={18} strokeWidth={1.75} />
+          </span>
+          <div>
+            <h3 className="text-sm leading-snug">{g}</h3>
+            <p className="mt-1 text-sm leading-snug text-ink-soft">{s}</p>
+          </div>
+        </article>
       ))}
     </div>
   );
@@ -81,16 +85,16 @@ export function BloomFocusDemo() {
   const [feeling, setFeeling] = useState<number | null>(null);
   const [calmFirst, setCalmFirst] = useState(true);
 
-  const [heroEmoji, heroName] = heroes[hero];
+  const [heroIcon, heroName] = heroes[hero];
   const f = feeling === null ? null : feelings[feeling];
 
   return (
     <div className={demoBoxClass}>
-      <div className="grid items-start gap-8 md:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
         <div>
           <div className={demoLabelClass}>1 · Choose a hero</div>
           <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Heroes">
-            {heroes.map(([e, n], idx) => (
+            {heroes.map(([Artwork, n], idx) => (
               <button
                 key={n}
                 type="button"
@@ -98,13 +102,13 @@ export function BloomFocusDemo() {
                 onClick={() => setHero(idx)}
                 className={`${pickClass} flex items-center gap-1.5 rounded-2xl px-3 py-2 text-[0.9rem]`}
               >
-                <span aria-hidden="true">{e}</span> {n}
+                <Artwork size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" /> {n}
               </button>
             ))}
           </div>
           <div className={demoLabelClass}>2 · How are you feeling today?</div>
-          <div className="grid grid-cols-3 gap-2.5" role="group" aria-label="Feelings">
-            {feelings.map(([e, l], idx) => (
+          <div className="grid grid-cols-2 gap-2.5 min-[400px]:grid-cols-3" role="group" aria-label="Feelings">
+            {feelings.map(([Artwork, l], idx) => (
               <button
                 key={l}
                 type="button"
@@ -113,28 +117,26 @@ export function BloomFocusDemo() {
                   setFeeling(idx);
                   setCalmFirst(true);
                 }}
-                className={`${pickClass} rounded-[18px] px-1 py-3 text-[0.85rem] font-extrabold sm:px-1.5 sm:py-3.5 sm:text-[0.95rem]`}
+                className={`${pickClass} flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-[18px] px-1 py-3 text-[0.85rem] font-extrabold sm:px-1.5 sm:py-3.5 sm:text-[0.95rem]`}
               >
-                <span className="block text-[2rem] sm:text-[2.3rem]" aria-hidden="true">
-                  {e}
-                </span>
+                <Artwork size={34} strokeWidth={1.75} aria-hidden="true" />
                 {l}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="flex min-h-[260px] flex-col gap-3.5 rounded-[22px] bg-accent-soft p-4 sm:min-h-[340px] sm:p-6" aria-live="polite">
-          {!f && <HeroSays emoji={heroEmoji}>Hi friend, I&apos;m {heroName}! Tap a face to tell me how you feel.</HeroSays>}
+        <div className="flex min-h-[260px] flex-col gap-3.5 rounded-[22px] bg-accent-soft p-4 sm:p-6" aria-live="polite">
+          {!f && <HeroSays icon={heroIcon}>Hi friend, I&apos;m {heroName}! Tap a face to tell me how you feel.</HeroSays>}
           {f && f[2] && (
             <>
-              <HeroSays emoji={heroEmoji}>Yay, you feel {f[1].toLowerCase()}! Here is today&apos;s training. Let&apos;s go!</HeroSays>
+              <HeroSays icon={heroIcon}>Yay, you feel {f[1].toLowerCase()}! Here is today&apos;s training. Let&apos;s go!</HeroSays>
               <TodayGames />
             </>
           )}
           {f && !f[2] && calmFirst && (
             <>
-              <HeroSays emoji={heroEmoji}>
+              <HeroSays icon={heroIcon}>
                 It&apos;s okay to feel {f[1].toLowerCase()}. Let&apos;s visit the Calm Corner and breathe together first.
               </HeroSays>
               <Breathing />
@@ -145,7 +147,7 @@ export function BloomFocusDemo() {
           )}
           {f && !f[2] && !calmFirst && (
             <>
-              <HeroSays emoji={heroEmoji}>Great breathing! Calm mode is on, so today&apos;s games will be gentle.</HeroSays>
+              <HeroSays icon={heroIcon}>Great breathing! Calm mode is on, so today&apos;s games will be gentle.</HeroSays>
               <TodayGames />
             </>
           )}

@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Lock } from "lucide-react";
+import { Building2, Check, Compass, Lock, Stethoscope, Users, type LucideIcon } from "lucide-react";
 import { cx, demoBoxClass, demoLabelClass, demoNoteClass } from "@/components/ui";
 
 type Role = "parent" | "therapist" | "supervisor" | "admin";
 
-const roles: [Role, string][] = [
-  ["parent", "👪 Parent"],
-  ["therapist", "🩺 Therapist"],
-  ["supervisor", "🧭 Supervisor"],
-  ["admin", "🏢 Admin"],
+const roles: [Role, string, LucideIcon][] = [
+  ["parent", "Parent", Users],
+  ["therapist", "Therapist", Stethoscope],
+  ["supervisor", "Supervisor", Compass],
+  ["admin", "Admin", Building2],
 ];
 
 // What each role can do with each part of the child's shared record.
@@ -39,20 +39,21 @@ export function NexiaBridgeDemo() {
     <div className={demoBoxClass}>
       <div className={demoLabelClass}>Open the same child as…</div>
       <div role="group" aria-label="Role" className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {roles.map(([r, label]) => (
+        {roles.map(([r, label, Artwork]) => (
           <button
             key={r}
             type="button"
             aria-pressed={r === role}
             onClick={() => setRole(r)}
-            className="min-h-11 cursor-pointer rounded-2xl border-2 border-line bg-bg px-3 py-2 text-[0.92rem] font-bold text-ink-soft aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-ink"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-line bg-bg px-3 py-2 text-[0.92rem] font-bold text-ink-soft aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-ink"
           >
+            <Artwork size={17} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
             {label}
           </button>
         ))}
       </div>
 
-      <div className="grid items-start gap-6 md:grid-cols-[260px_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="rounded-[22px] bg-accent-soft p-5">
           <div className="mb-4 flex items-center gap-3">
             <span className="grid size-12 place-items-center rounded-full bg-accent text-lg font-bold text-white">A</span>
@@ -72,7 +73,7 @@ export function NexiaBridgeDemo() {
           {record.map((r) => {
             const a = r.access[role];
             return (
-              <li key={r.item} className={cx("flex items-center gap-3 px-4 py-3", !a && "bg-bg-alt/60")}>
+              <li key={r.item} className={cx("grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,35%)]", !a && "bg-bg-alt/60")}>
                 <span
                   aria-hidden="true"
                   className={cx(
@@ -83,7 +84,7 @@ export function NexiaBridgeDemo() {
                   {a ? <Check size={14} strokeWidth={2.6} /> : <Lock size={13} />}
                 </span>
                 <span className={cx("min-w-0 flex-1 font-semibold", !a && "text-muted")}>{r.item}</span>
-                <span className={cx("text-right text-sm", a ? "text-ink-soft" : "text-muted")}>{a ?? "Hidden"}</span>
+                <span className={cx("col-start-2 text-sm sm:col-start-auto sm:text-right", a ? "text-ink-soft" : "text-muted")}>{a ?? "Hidden"}</span>
               </li>
             );
           })}

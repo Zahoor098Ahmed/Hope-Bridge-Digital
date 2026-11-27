@@ -47,6 +47,69 @@
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(16px); }
   }
+
+  /* BloomLearn lesson "video" scenes: slow, gentle motion only. */
+  --animate-pop: pop 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.25) both;
+  --animate-grow: grow 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-rise: rise 2.8s ease-in-out infinite;
+  --animate-rain: rain 1.6s linear infinite;
+  --animate-away: away 3s ease-in both;
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+  --animate-glow: glow 3.2s ease-in-out infinite;
+  --animate-slide: slide 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.3); }
+  }
+  @keyframes grow {
+    from { opacity: 0.2; transform: scaleY(0.15) scaleX(0.6); }
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(60%); }
+    30%, 70% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-140%); }
+  }
+  @keyframes rain {
+    0% { opacity: 0; transform: translateY(-80%); }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(260%); }
+  }
+  @keyframes away {
+    to { opacity: 0; transform: translateY(-260%) rotate(-8deg); }
+  }
+  @keyframes drift {
+    from { transform: translateX(-12%); }
+    to { transform: translateX(12%); }
+  }
+  @keyframes glow {
+    50% { transform: scale(1.07); }
+  }
+  @keyframes slide {
+    from { opacity: 0; transform: translateX(-60%); }
+  }
+
+  /* Video feel: stage cross-fade, slow camera moves, rolling waves. */
+  --animate-scene-in: scene-in 0.9s ease-out both;
+  @keyframes scene-in {
+    from { opacity: 0; }
+  }
+}
+
+/* Used from inline styles (camera moves) and arbitrary values, so kept outside @theme. */
+@keyframes cam-in {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+@keyframes cam-left {
+  from { transform: scale(1.08) translateX(2.5%); }
+  to { transform: scale(1.08) translateX(-2.5%); }
+}
+@keyframes cam-right {
+  from { transform: scale(1.08) translateX(-2.5%); }
+  to { transform: scale(1.08) translateX(2.5%); }
+}
+@keyframes waves {
+  to { background-position-x: 12cqw; }
 }
 
 /* Per-element app colour: set --accent / --accent-soft inline (see accent() in lib/apps.ts). */
@@ -66,6 +129,15 @@
 }
 
 /* Faint blueprint grid used behind product "stages". */
+/* Hand-drawn wavy underline for the emphasised word in headings. */
+@utility squiggle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 14 2, 24 2, 36 7 S 58 12, 70 6 S 94 1, 106 6 S 116 9, 118 7' fill='none' stroke='%23f2b84b' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 0.28em;
+  background-position: 0 98%;
+  padding-bottom: 0.06em;
+}
+
 @utility bg-dots {
   background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
@@ -84,6 +156,21 @@
   :root {
     --accent: var(--color-brand);
     --accent-soft: var(--color-brand-soft);
+
+    /* Playful card tones (kids' edtech): a pastel fill and a strong partner colour for each.
+       Kept here, not in @theme, because FunCard reads them from inline styles (Tailwind would drop them). */
+    --color-tone-mint: #d9f4e6;
+    --color-tone-mint-ink: #0f8f69;
+    --color-tone-sky: #d9ecff;
+    --color-tone-sky-ink: #2a74c9;
+    --color-tone-peach: #ffe3d3;
+    --color-tone-peach-ink: #d95a2b;
+    --color-tone-lavender: #e9e2ff;
+    --color-tone-lavender-ink: #6a4be8;
+    --color-tone-butter: #fff0bd;
+    --color-tone-butter-ink: #b07d00;
+    --color-tone-pink: #ffdfea;
+    --color-tone-pink-ink: #d23c72;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -103,6 +190,18 @@
       --color-lavender: #2c2851;
       --color-night: #080917;
       --color-night-2: #11132a;
+      --color-tone-mint: #163329;
+      --color-tone-mint-ink: #5fd6ab;
+      --color-tone-sky: #162b42;
+      --color-tone-sky-ink: #7cb8ff;
+      --color-tone-peach: #3a241b;
+      --color-tone-peach-ink: #ff9d73;
+      --color-tone-lavender: #251f48;
+      --color-tone-lavender-ink: #a996ff;
+      --color-tone-butter: #352c12;
+      --color-tone-butter-ink: #ffd35c;
+      --color-tone-pink: #3a1b29;
+      --color-tone-pink-ink: #ff86b1;
     }
   }
 
@@ -143,4 +242,27 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Swap the app preview phones along opposite arcs and change stacking halfway through. */
+.app-phone-forward {
+  animation: app-phone-forward 480ms ease-in-out both;
+}
+
+.app-phone-back {
+  animation: app-phone-back 480ms ease-in-out both;
+}
+
+@keyframes app-phone-forward {
+  0% { translate: 0 2.25rem; scale: 0.91; z-index: 0; }
+  35% { translate: var(--orbit-out) 0.75rem; scale: 0.95; z-index: 0; }
+  65% { translate: calc(var(--orbit-out) * 0.7) -0.75rem; scale: 1.02; z-index: 10; }
+  100% { translate: 0 0; scale: 1; z-index: 10; }
+}
+
+@keyframes app-phone-back {
+  0% { translate: 0 0; scale: 1; z-index: 10; }
+  35% { translate: var(--orbit-out) 0.75rem; scale: 0.98; z-index: 10; }
+  65% { translate: calc(var(--orbit-out) * 0.7) 2.9rem; scale: 0.92; z-index: 0; }
+  100% { translate: 0 2.25rem; scale: 0.91; z-index: 0; }
 }

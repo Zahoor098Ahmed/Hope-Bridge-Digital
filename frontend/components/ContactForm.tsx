@@ -6,12 +6,12 @@ import { site } from "@/lib/site";
 import { ArrowChip, buttonClass } from "./ui";
 
 const inputClass =
-  "w-full rounded-2xl border border-line bg-bg px-4 py-3.5 font-medium text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/40 focus:bg-surface focus:ring-4 focus:ring-brand/10";
+  "min-h-12 w-full min-w-0 rounded-xl border border-line bg-bg px-4 py-3.5 font-medium text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/40 focus:bg-surface focus:ring-4 focus:ring-brand/10";
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-[0.74rem] font-semibold uppercase tracking-[0.14em] text-muted">
+    <div className="grid min-w-0 gap-2">
+      <label htmlFor={id} className="text-sm font-semibold text-ink-soft">
         {label}
       </label>
       {children}
@@ -32,7 +32,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5 rounded-[32px] border border-line bg-surface p-5 shadow-lift sm:p-9">
+    <form onSubmit={onSubmit} className="grid gap-5 rounded-[28px] border border-line bg-surface p-5 shadow-soft sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="name" label="Your name">
           <input id="name" name="name" required autoComplete="name" className={inputClass} />
@@ -73,7 +73,7 @@ export function ContactForm() {
         Send message
         <ArrowChip />
       </button>
-      <p className="text-[0.9rem] text-muted" aria-live="polite">
+      <p className="text-sm leading-relaxed text-ink-soft" aria-live="polite">
         {sent ? "Your email app should open with the message ready. Thank you!" : "This opens your email app with your message ready to send."}
       </p>
     </form>

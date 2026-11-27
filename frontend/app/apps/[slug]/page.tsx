@@ -3,45 +3,35 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
   ArrowUpRight,
+  Captions,
+  FlaskConical,
+  ListOrdered,
+  Video,
   CircleCheck,
   CircleX,
-  Egg,
-  Film,
-  Fish,
   Folder,
   FolderTree,
-  Footprints,
-  Hash,
-  Layers,
-  MapPin,
-  Palette,
   PersonStanding,
   Plus,
-  Rocket,
   Sparkles,
-  Tractor,
-  TreePalm,
   TriangleAlert,
-  Trophy,
-  Video,
   Volume2,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 import {
   apps,
   accent,
   bloomScienceChapters,
-  bloomVideoFeatures,
   focusGames,
   getApp,
   heroWorlds,
   type AppInfo,
 } from "@/lib/apps";
-import { AppPhone } from "@/components/Mockups";
-import { BloomLearnSubjectShowcase } from "@/components/BloomLearnSubjectShowcase";
+import { AppPhonePair } from "@/components/Mockups";
 import { AppMark } from "@/components/AppMark";
 import { Icon } from "@/components/Icon";
+import { FunCard, FunList, toneAt } from "@/components/FunCard";
+import { Emoji } from "@/components/Emoji";
 import { Reveal } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
 import { DownloadPanel, StoreBadges } from "@/components/StoreBadges";
@@ -90,8 +80,8 @@ const demos = {
   },
   bloomlearn: {
     Demo: BloomLearnDemo,
-    title: <>Choose a sentence. <span className={emClass}>Watch it appear.</span></>,
-    text: "See how BloomLearn turns language into a picture, with every word in the right place.",
+    title: <>Pick a chapter. <span className={emClass}>Learn it in stages.</span></>,
+    text: "Choose Science, Math or English, press play, and watch a sample lesson move stage by stage, with captions in English or Arabic and a question at the end. Try full screen for a classroom projector.",
   },
   "bloom-focus": {
     Demo: BloomFocusDemo,
@@ -112,8 +102,8 @@ const heroNotes: Record<AppInfo["slug"], [string, string][]> = {
     ["Two languages, one tile", "English + Arabic"],
   ],
   bloomlearn: [
-    ["Video-Ready AI", "Cinematic prompts & cutaways"],
-    ["13 Science chapters", "Grade 3 master curriculum"],
+    ["Video lessons", "One idea per stage"],
+    ["Science · Math · English", "Captions in English & Arabic"],
   ],
   "bloom-focus": [
     ["Always just right", "Steps up above 85% accuracy"],
@@ -170,11 +160,11 @@ export default async function AppPage({ params }: Props) {
             </nav>
             <div className="mb-6 flex items-center gap-4">
               <AppMark app={app} size="lg" />
-              <span className="text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-muted">{app.category}</span>
+              <span className="text-base leading-snug font-semibold tracking-wide text-ink-soft sm:text-lg">{app.category}</span>
             </div>
             <h1 className={h1Class}>
               {app.name}
-              <span className={cx(emClass, "mt-2 block text-[0.5em] leading-tight tracking-[-0.02em]")}>{app.tagline}</span>
+              <span className="mt-2 block text-[0.5em] leading-tight tracking-[-0.02em]"><span className={emClass}>{app.tagline}</span></span>
             </h1>
             <p className={cx(leadClass, "mt-7 max-w-[620px]")}>{app.intro}</p>
 
@@ -208,14 +198,9 @@ export default async function AppPage({ params }: Props) {
           </div>
 
           {/* Stage */}
-          {app.slug === "bloomlearn" ? (
-            <BloomLearnSubjectShowcase />
-          ) : (
             <div className="relative mx-auto w-full max-w-[560px]">
-              <div className="relative isolate flex min-h-[580px] items-center justify-center overflow-hidden rounded-[44px] border border-white/60 bg-[linear-gradient(160deg,var(--accent-soft),color-mix(in_srgb,var(--accent)_26%,var(--color-surface)))] p-4 shadow-lift">
-                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots opacity-60" />
-                <div aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-[400px] -translate-1/2 rounded-full bg-accent/30 blur-[90px]" />
-                <AppPhone slug={app.slug} className="animate-float z-10" />
+              <div className="relative isolate flex min-h-[330px] items-center justify-center p-4 sm:min-h-[460px]">
+                <AppPhonePair slug={app.slug} />
               </div>
 
               {/* Feature highlights placed cleanly below stage - never overlaps phone */}
@@ -240,7 +225,6 @@ export default async function AppPage({ params }: Props) {
                 </GlassCard>
               </div>
             </div>
-          )}
         </Container>
       </section>
 
@@ -265,22 +249,22 @@ export default async function AppPage({ params }: Props) {
       {/* ───────────── Live demo ───────────── */}
       <Section id="try" className="scroll-mt-36">
         <Container>
-          <SectionHead index="01" kicker="Try it live" title={title}>
+          <SectionHead kicker="Try it live" title={title}>
             {text}
           </SectionHead>
           <Reveal>
             <div className="overflow-hidden rounded-[32px] border border-line bg-surface shadow-lift">
-              <div className="flex items-center gap-3 border-b border-line bg-bg-alt/70 px-5 py-3.5">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-line bg-bg-alt/70 px-3 py-3 sm:px-5">
                 <span className="flex gap-1.5" aria-hidden="true">
                   <span className="size-3 rounded-full bg-[#ff6b6b]/70" />
                   <span className="size-3 rounded-full bg-[#ffc75f]/80" />
                   <span className="size-3 rounded-full bg-[#4cd38a]/70" />
                 </span>
-                <span className="mx-auto flex items-center gap-2 rounded-full bg-surface px-4 py-1 text-xs font-medium text-muted">
-                  <AppMark app={app} size="sm" className="size-5! rounded-md! [&>svg]:size-3" /> Live preview · {app.name}
+                <span className="flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold text-ink-soft">
+                  <AppMark app={app} size="sm" className="size-6! rounded-md! shadow-none!" /> Live preview · {app.name}
                 </span>
-                <span className="hidden items-center gap-1.5 text-xs font-semibold text-accent sm:flex">
-                  <span className="size-2 animate-pulse rounded-full bg-accent" /> Interactive
+                <span className="hidden items-center justify-self-end gap-1.5 text-sm font-semibold text-ink-soft sm:flex">
+                  <span className="size-2 rounded-full bg-accent" /> Interactive
                 </span>
               </div>
               <Demo />
@@ -292,24 +276,13 @@ export default async function AppPage({ params }: Props) {
       {/* ───────────── Features (bento) ───────────── */}
       <Section id="features" tone="alt" className="scroll-mt-36">
         <Container>
-          <SectionHead index="02" kicker="Features" title={<>Everything inside <span className={emClass}>{app.name}</span></>} />
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <SectionHead kicker="Features" title={<>Everything inside <span className={emClass}>{app.name}</span></>} />
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {app.features.map((f, i) => (
               <Reveal key={f.title} delay={(i % 3) * 80} className={featureSpan(i)}>
-                <Spotlight>
-                  <span className="mb-8 grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent">
-                    <Icon name={f.icon} size={22} />
-                  </span>
-                  <h3 className="mb-4 text-xl">{f.title}</h3>
-                  <ul className="grid gap-2.5 text-[0.96rem] text-ink-soft">
-                    {f.items.map((it) => (
-                      <li key={it} className="flex gap-3">
-                        <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent" />
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </Spotlight>
+                <FunCard layout="panel" tone={toneAt(i)} icon={<Icon name={f.icon} />} title={f.title}>
+                  <FunList items={f.items} />
+                </FunCard>
               </Reveal>
             ))}
           </div>
@@ -321,7 +294,7 @@ export default async function AppPage({ params }: Props) {
       {/* ───────────── Who it's for ───────────── */}
       <Section id="who" className="scroll-mt-36">
         <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead align="left" index="03" kicker="Who it's for" title={<>Made for children, and the <span className={emClass}>grown-ups beside them</span></>} className="lg:sticky lg:top-40 lg:mb-0 lg:self-start" />
+          <SectionHead align="left" kicker="Who it's for" title={<>Made for children, and the <span className={emClass}>grown-ups beside them</span></>} className="lg:sticky lg:top-40 lg:mb-0 lg:self-start" />
           <div className="divide-y divide-line border-y border-line">
             {app.audience.map((a, i) => (
               <Reveal key={a.who} delay={(i % 3) * 60} className="grid gap-2 py-6 sm:grid-cols-[56px_1fr] sm:gap-6">
@@ -344,7 +317,7 @@ export default async function AppPage({ params }: Props) {
         </div>
         <Container className="relative">
           <Reveal className="mb-14 max-w-[760px]">
-            <Kicker index="04" className="text-white/70">
+            <Kicker className="text-white/70">
               How it works
             </Kicker>
             <h2 className={h2Class}>
@@ -368,10 +341,10 @@ export default async function AppPage({ params }: Props) {
       {/* ───────────── Comparison ───────────── */}
       <Section id="compare" className="scroll-mt-36">
         <Container>
-          <SectionHead index="05" kicker="At a glance" title={app.comparisonTitle} />
+          <SectionHead kicker="At a glance" title={app.comparisonTitle} />
           <Reveal>
-            <div className="overflow-x-auto rounded-[28px] border border-line bg-surface shadow-soft">
-              <table className="w-full min-w-[720px] border-collapse text-left text-[0.95rem]">
+            <div role="region" aria-label={app.comparisonTitle} tabIndex={0} className="overflow-x-auto rounded-[28px] border border-line bg-surface shadow-soft">
+              <table className="w-full min-w-[720px] border-collapse text-left text-base leading-snug">
                 <thead>
                   <tr>
                     {app.comparison.columns.map((c, i) => (
@@ -379,13 +352,13 @@ export default async function AppPage({ params }: Props) {
                         key={i}
                         scope="col"
                         className={cx(
-                          "px-6 py-5 align-bottom text-[0.8rem] font-semibold uppercase tracking-[0.12em]",
+                          "px-4 py-4 align-middle text-sm font-semibold tracking-wide sm:px-6",
                           i === 1 ? "bg-accent text-white" : "text-muted"
                         )}
                       >
                         {i === 1 ? (
-                          <span className="flex items-center gap-2 text-sm tracking-normal normal-case">
-                            <AppMark app={app} size="sm" className="size-7! rounded-lg! bg-white/20! shadow-none! [&>svg]:size-4" />
+                          <span className="flex items-center gap-2.5 text-base tracking-normal">
+                            <AppMark app={app} size="sm" className="size-9! rounded-lg! bg-white/20! shadow-none!" />
                             {c}
                           </span>
                         ) : (
@@ -397,20 +370,24 @@ export default async function AppPage({ params }: Props) {
                 </thead>
                 <tbody>
                   {app.comparison.rows.map((r) => (
-                    <tr key={r[0]} className="border-t border-line">
-                      {r.map((cell, i) => (
-                        <td
-                          key={i}
-                          className={cx(
-                            "px-6 py-4 align-top",
-                            i === 0 && "font-semibold text-ink",
-                            i === 1 && "bg-accent-soft font-semibold text-ink",
-                            i > 1 && "text-ink-soft"
-                          )}
-                        >
-                          <CompareCell value={cell} />
-                        </td>
-                      ))}
+                    <tr key={r[0]} className="border-t border-line even:bg-bg/45">
+                      {r.map((cell, i) => {
+                        const Cell = i === 0 ? "th" : "td";
+                        return (
+                          <Cell
+                            scope={i === 0 ? "row" : undefined}
+                            key={i}
+                            className={cx(
+                              "px-4 py-4 align-middle sm:px-6",
+                              i === 0 && "font-semibold text-ink",
+                              i === 1 && "bg-accent-soft font-semibold text-ink",
+                              i > 1 && "text-ink-soft"
+                            )}
+                          >
+                            <CompareCell value={cell} />
+                          </Cell>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>
@@ -425,7 +402,7 @@ export default async function AppPage({ params }: Props) {
       {app.faq && (
         <Section id="faq" className="scroll-mt-36">
           <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            <SectionHead align="left" index="06" kicker="FAQ" title={<>Questions <span className={emClass}>parents ask</span></>} className="lg:mb-0" />
+            <SectionHead align="left" kicker="FAQ" title={<>Questions <span className={emClass}>parents ask</span></>} className="lg:mb-0" />
             <div className="divide-y divide-line border-y border-line">
               {app.faq.map((f) => (
                 <details key={f.q} className="group">
@@ -529,7 +506,7 @@ function Extras({ app }: { app: AppInfo }) {
   if (app.slug === "angel-talk") {
     return (
       <Section>
-        <Container className="grid items-start gap-6 lg:grid-cols-2">
+        <Container className="grid gap-6 lg:grid-cols-2">
           <Reveal className="h-full">
             <Spotlight>
               <Kicker>Smart verbs</Kicker>
@@ -562,8 +539,8 @@ function Extras({ app }: { app: AppInfo }) {
                 “category fruits, sub category citrus, words orange and lemon, sub category berries, words strawberry and grapes”
               </q>
               <ul className="font-semibold text-ink">
-                <li className="flex items-center gap-2">
-                  <FolderTree size={16} className="text-accent" /> Fruits
+                <li>
+                  <span className="inline-flex items-center gap-2"><FolderTree size={16} className="text-accent" aria-hidden="true" /> Fruits</span>
                   <ul className={treeList}>
                     <li className="py-1">
                       <span className="inline-flex items-center gap-1.5 font-medium text-ink-soft">
@@ -604,7 +581,7 @@ function Extras({ app }: { app: AppInfo }) {
           </SectionHead>
           <div className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {nexiaPortals.map(([who, job], i) => (
-              <div key={who} className="bg-surface p-6 transition hover:bg-accent-soft">
+              <div key={who} className="bg-surface p-5 sm:p-6">
                 <span className="mb-4 block font-display text-sm text-accent italic">{String(i + 1).padStart(2, "0")}</span>
                 <b className="mb-1 block font-semibold">{who}</b>
                 <span className="text-[0.9rem] text-muted">{job}</span>
@@ -628,16 +605,9 @@ function Extras({ app }: { app: AppInfo }) {
             <div className="grid gap-4 min-[440px]:grid-cols-2 lg:grid-cols-4">
               {heroWorlds.map((w, i) => (
                 <Reveal key={w.name} delay={(i % 4) * 60}>
-                  <Spotlight>
-                    <span className="mb-6 grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
-                      {(() => {
-                        const W = worldIcons[i];
-                        return <W size={22} strokeWidth={1.75} />;
-                      })()}
-                    </span>
-                    <h3 className="mb-2 text-lg">{w.name}</h3>
-                    <p className="text-[0.9rem] text-muted">{w.heroes.join(" · ")}</p>
-                  </Spotlight>
+                  <FunCard layout="panel" tone={toneAt(i)} icon={<Icon name={w.icon} size={26} />} title={w.name}>
+                    <p className="text-[0.9rem]">{w.heroes.join(" · ")}</p>
+                  </FunCard>
                 </Reveal>
               ))}
             </div>
@@ -648,10 +618,9 @@ function Extras({ app }: { app: AppInfo }) {
             <SectionHead kicker="Games" title={<>15 focus games, <span className={emClass}>12+ attention skills</span></>}>
               Every game adapts as the child plays, plus a Fun Zone reward with Bubble Pop, Hero Match and Connect the Dots.
             </SectionHead>
-            <div className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
-              {focusGames.map(([g, s], i) => (
-                <div key={g} className="bg-surface p-5 transition hover:bg-accent-soft">
-                  <span className="mb-4 block font-display text-sm text-accent italic">{String(i + 1).padStart(2, "0")}</span>
+            <div className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+              {focusGames.map(([g, s]) => (
+                <div key={g} className="bg-surface p-4 sm:p-5">
                   <b className="block font-semibold">{g}</b>
                   <span className="text-[0.86rem] text-muted">{s}</span>
                 </div>
@@ -666,118 +635,49 @@ function Extras({ app }: { app: AppInfo }) {
   if (app.slug === "bloomlearn") {
     return (
       <>
-        {/* ───────────── Video-Ready Learning Engine ───────────── */}
+        {/* ───────────── How a video lesson works ───────────── */}
         <Section>
           <Container>
-            <SectionHead
-              kicker="Video-Ready AI Engine"
-              title={<>Cinematic storyboard prompts & <span className={emClass}>scientific cutaways</span></>}
-            >
-              Engineered as a live storyboard generator for next-generation text-to-video AI models like Sora, Runway Gen-3,
-              Luma Dream Machine, Kling, and Pika. Every lesson includes calibrated prompts, camera motion directives,
-              and child-safe scientific perspectives.
+            <SectionHead kicker="How a lesson works" title={<>One chapter, <span className={emClass}>four calm steps</span></>}>
+              Every BloomLearn lesson follows the same predictable pattern, so children always know what comes next.
             </SectionHead>
-
-            <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {bloomVideoFeatures.map((f, i) => (
-                <Reveal key={f.title} delay={i * 70}>
-                  <Spotlight className="h-full">
-                    <span className="mb-6 grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
-                      {i === 0 && <Video size={22} strokeWidth={1.75} />}
-                      {i === 1 && <Film size={22} strokeWidth={1.75} />}
-                      {i === 2 && <Layers size={22} strokeWidth={1.75} />}
-                      {i === 3 && <CircleCheck size={22} strokeWidth={1.75} />}
-                    </span>
-                    <h3 className="mb-2 text-lg font-semibold">{f.title}</h3>
-                    <p className="text-[0.92rem] leading-relaxed text-ink-soft">{f.detail}</p>
-                  </Spotlight>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {bloomLessonSteps.map(({ icon: Artwork, title, text }, i) => (
+                <Reveal key={title} delay={i * 70}>
+                  <FunCard layout="panel" tone={toneAt(i)} icon={<Artwork size={22} strokeWidth={1.75} />} title={title}>
+                    <p>{text}</p>
+                  </FunCard>
                 </Reveal>
               ))}
             </div>
-
-            {/* Live Video Prompt Card Preview */}
-            <Reveal delay={200}>
-              <div className="rounded-[28px] border border-line bg-surface p-6 shadow-soft sm:p-8">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent">
-                      <Film size={18} />
-                    </span>
-                    <div>
-                      <span className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted">Curriculum Video Spec</span>
-                      <h4 className="text-base font-semibold">sc3-plants · Chapter 1: Root Hydration & Growth</h4>
-                    </div>
-                  </div>
-                  <Chip className="bg-accent-soft text-xs font-semibold text-accent flex items-center gap-1.5">
-                    <Film size={12} />
-                    <span>Video-Ready Metadata</span>
-                  </Chip>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                  <div className="rounded-2xl border border-line bg-bg p-5 font-mono text-[0.88rem] leading-relaxed text-ink-soft">
-                    <div className="mb-2 font-sans text-xs font-semibold uppercase tracking-wider text-muted">Video Prompt (`video` field):</div>
-                    <p className="text-ink">
-                      &quot;Macro underground split-view cutaway. Camera tilts down smoothly into dark, aerated humus soil.
-                      Translucent plant root hairs absorb glowing water droplets from moist soil particles. Earthworm moves gently in
-                      the background. Diffused, calm educational lighting; slow-motion fluid transport up xylem vessels. Child-safe,
-                      peaceful pacing, zero sensory overload.&quot;
-                    </p>
-                  </div>
-                  <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-accent-soft/40 p-5 text-sm">
-                    <div>
-                      <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-accent">Engine Directives:</span>
-                      <ul className="grid gap-2 text-[0.86rem] text-ink-soft">
-                        <li className="flex items-start gap-2">
-                          <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent" />
-                          <span><strong>Camera:</strong> Slow macro track-in with vertical split-view</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent" />
-                          <span><strong>Perspective:</strong> Sub-surface cutaway of soil horizons</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent" />
-                          <span><strong>Guardrails:</strong> Non-violent, calm pacing, sensory-friendly</span>
-                        </li>
-                      </ul>
-                    </div>
-                    <div className="border-t border-line/60 pt-3 text-xs text-muted">
-                      Ready for direct integration with Sora, Runway Gen-3, Luma & Kling pipelines.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
           </Container>
         </Section>
 
-        {/* ───────────── 13 Science Chapters Curriculum ───────────── */}
+        {/* ───────────── Chapter library ───────────── */}
         <Section tone="alt">
           <Container>
-            <SectionHead
-              kicker="Grade 3 Science Deep-Dive"
-              title={<>13 Complete <span className={emClass}>Master Chapters</span></>}
-            >
-              Standard-aligned across Saudi MOE, Cambridge Primary, Oxford, and McGraw-Hill. Each chapter contains
-              multi-part paragraph lessons with dedicated active recall Q&amp;A, on-device ARASAAC scene specs, and video prompts.
+            <SectionHead kicker="Chapter library" title={<>Science, Math <span className={emClass}>& English</span></>}>
+              Lessons are organised by subject, grade and chapter, so revision at home follows the school book.
             </SectionHead>
 
+            <Reveal className="mb-5 flex items-center gap-3">
+              <FlaskConical size={32} strokeWidth={1.7} className="shrink-0 text-accent" aria-hidden="true" />
+              <h3 className="text-xl">Science · Grade 3 · 13 chapters</h3>
+            </Reveal>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {bloomScienceChapters.map((ch, i) => (
                 <Reveal key={ch.id} delay={(i % 4) * 50}>
-                  <Spotlight className="flex h-full flex-col justify-between">
-                    <div>
-                      <div className="mb-4 flex items-center justify-between">
-                        <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-[0.72rem] font-bold text-accent">
-                          Ch {String(ch.number).padStart(2, "0")}
-                        </span>
-                        <span className="font-mono text-[0.72rem] text-muted">{ch.code}</span>
-                      </div>
-                      <h3 className="mb-2 text-lg font-semibold leading-snug">{ch.title}</h3>
-                      <p className="mb-4 text-[0.88rem] leading-relaxed text-ink-soft">{ch.description}</p>
+                  <Spotlight className="flex h-full flex-col">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <span className="grid size-14 shrink-0 place-items-center rounded-2xl border border-accent/15 bg-accent-soft text-accent">
+                        <Icon name={ch.icon} size={29} />
+                      </span>
+                      <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.72rem] font-bold text-accent">
+                        Chapter {ch.number}
+                      </span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5 border-t border-line/60 pt-3">
+                    <h4 className="mb-3 text-lg leading-snug">{ch.title}</h4>
+                    <div className="mt-auto flex flex-wrap gap-1.5">
                       {ch.concepts.map((c) => (
                         <span key={c} className="rounded-md bg-bg px-2 py-0.5 text-[0.74rem] font-medium text-muted">
                           {c}
@@ -788,37 +688,26 @@ function Extras({ app }: { app: AppInfo }) {
                 </Reveal>
               ))}
             </div>
-          </Container>
-        </Section>
 
-        {/* ───────────── Words & Concepts It Understands ───────────── */}
-        <Section>
-          <Container>
-            <SectionHead
-              kicker="Natural Language Understanding"
-              title={<>Colours, numbers, actions <span className={emClass}>and positions</span></>}
-            >
-              Speak or type freely in English or Arabic. BloomLearn parses the grammatical relationships, spatial prepositions,
-              and quantities to assemble the exact visual stage.
-            </SectionHead>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                [Palette, "Colours & sizes", "red, blue, big, small, tiny, giant"],
-                [Hash, "Numbers & math", "1 to 100, equations, word problems"],
-                [PersonStanding, "Actions & verbs", "running, sitting, jumping, growing"],
-                [MapPin, "Spatial positions", "under, on, above, behind, in front of, beside, inside"],
-              ].map(([I, t, d], i) => (
-                <Reveal key={t as string} delay={i * 70}>
-                  <Spotlight>
-                    <span className="mb-6 grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
-                      {(() => {
-                        const W = I as LucideIcon;
-                        return <W size={22} strokeWidth={1.75} />;
-                      })()}
-                    </span>
-                    <h3 className="mb-2 text-lg font-semibold">{t as string}</h3>
-                    <p className="text-ink-soft">{d as string}</p>
-                  </Spotlight>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {bloomOtherSubjects.map((s) => (
+                <Reveal key={s.title}>
+                  <div className="h-full rounded-[28px] border border-line bg-surface p-6 shadow-soft sm:p-8">
+                    <div className="mb-5 flex items-center gap-3">
+                      <Icon name={s.icon} size={29} className="shrink-0 text-accent" />
+                      <h3 className="text-xl">{s.title}</h3>
+                    </div>
+                    <ol className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                      {s.chapters.map((c, i) => (
+                        <li key={c} className="flex items-center gap-3 text-[0.95rem] text-ink-soft">
+                          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-[0.72rem] font-bold text-accent">
+                            {i + 1}
+                          </span>
+                          {c}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 </Reveal>
               ))}
             </div>
@@ -828,38 +717,29 @@ function Extras({ app }: { app: AppInfo }) {
     );
   }
 
-  return (
-    <Section>
-      <Container>
-        <SectionHead kicker="Words it understands" title={<>Colours, numbers, actions <span className={emClass}>and positions</span></>} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            [Palette, "Colours & sizes", "red, blue, big, small"],
-            [Hash, "Numbers", "one, three, ten"],
-            [PersonStanding, "Actions", "running, sitting, jumping"],
-            [MapPin, "Positions", "under, on, above, behind, in front of, beside, inside"],
-          ].map(([I, t, d], i) => (
-            <Reveal key={t as string} delay={i * 70}>
-              <Spotlight>
-                <span className="mb-6 grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent" aria-hidden="true">
-                  {(() => {
-                    const W = I as LucideIcon;
-                    return <W size={22} strokeWidth={1.75} />;
-                  })()}
-                </span>
-                <h3 className="mb-2 text-lg">{t as string}</h3>
-                <p className="text-ink-soft">{d as string}</p>
-              </Spotlight>
-            </Reveal>
-          ))}
-        </div>
-      </Container>
-    </Section>
-  );
+  return null;
 }
 
-// Matches heroWorlds order in lib/apps.ts.
-const worldIcons: LucideIcon[] = [Rocket, Egg, Fish, Sparkles, Zap, TreePalm, Tractor, Trophy];
+const bloomLessonSteps: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: Video, title: "Watch", text: "A short narrated video shows one idea at a time, with calm animation and no flashing." },
+  { icon: ListOrdered, title: "Learn in stages", text: "The video is split into stages. Each stage teaches one key word, and any stage can be replayed." },
+  { icon: Captions, title: "Read along", text: "Captions in English or Arabic help children connect what they hear with what they read." },
+  { icon: CircleCheck, title: "Check", text: "A short question at the end checks understanding, with gentle feedback and no pressure." },
+];
+
+const bloomOtherSubjects = [
+  {
+    icon: "Calculator" as const,
+    title: "Math · Grades 1–2",
+    chapters: ["Numbers to 10", "Numbers to 100", "Adding", "Taking away", "Shapes", "Measuring length", "Telling the time", "Money"],
+  },
+  {
+    icon: "BookOpen" as const,
+    title: "English · Grades 1–2",
+    chapters: ["Letter sounds", "Colours", "My family", "Position words", "Action words", "Simple sentences", "Short stories"],
+  },
+];
+
 
 const marks = {
   "✅": { Icon: CircleCheck, cls: "text-emerald", label: "Yes" },
@@ -869,7 +749,7 @@ const marks = {
 
 /** Comparison cell: a leading ✅ / ❌ / ⚠️ in the data becomes a proper icon. */
 function CompareCell({ value }: { value: string }) {
-  const m = value.match(/^(✅|❌|⚠️)s*(.*)$/u);
+  const m = value.match(/^(✅|❌|⚠️)\s*(.*)$/u);
   if (!m) return <>{value}</>;
   const { Icon: I, cls, label } = marks[m[1] as keyof typeof marks];
   return (

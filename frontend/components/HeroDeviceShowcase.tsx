@@ -1,10 +1,7 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Leaf,
   Sparkles,
   Volume2,
   Gamepad2,
@@ -17,7 +14,7 @@ import {
   BloomFocusPhone,
   NexiaBridgePhone,
 } from "./Mockups";
-import { GlassCard, cx } from "./ui";
+import { cx } from "./ui";
 
 interface AppItem {
   slug: string;
@@ -40,15 +37,15 @@ const heroApps: AppItem[] = [
   {
     slug: "bloomlearn",
     name: "BloomLearn",
-    category: "Multimodal Video Engine",
-    highlight: "AI Video Prompts, Soil Cutaways & Grade 1–5 Curriculum",
+    category: "Video Chapter Lessons",
+    highlight: "Science, Math & English, Taught in Short Video Stages",
     icon: Video,
-    accent: "#0ea5e9",
+    accent: "#18a57b",
   },
   {
     slug: "bloom-focus",
     name: "Bloom Focus",
-    category: "ADHD & Sensory Regulation",
+    category: "Attention Training",
     highlight: "15 Adaptive Focus Games & Tranquil Breathing Exercises",
     icon: Gamepad2,
     accent: "#f0784a",
@@ -66,56 +63,16 @@ const heroApps: AppItem[] = [
 export function HeroDeviceShowcase() {
   const [active, setActive] = useState(0);
 
-  const prev = useCallback(() => {
-    setActive((curr) => (curr - 1 + heroApps.length) % heroApps.length);
-  }, []);
-
-  const next = useCallback(() => {
-    setActive((curr) => (curr + 1) % heroApps.length);
-  }, []);
-
   const activeApp = heroApps[active];
   const ActiveIcon = activeApp.icon;
 
   return (
     <div className="relative mx-auto w-full max-w-[640px] xl:max-w-[700px]">
       {/* 3D Carousel Stage */}
-      <div className="relative isolate flex min-h-[560px] sm:min-h-[580px] items-center justify-center overflow-hidden rounded-[44px] border border-white/70 bg-[linear-gradient(160deg,rgba(255,255,255,0.7),rgba(240,243,255,0.6))] shadow-lift backdrop-blur-md px-2 py-6">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-dots opacity-45" />
-        <div aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-[420px] -translate-1/2 rounded-full bg-accent/20 blur-[100px]" />
-
-        {/* Calm mode top-right floating badge (safely placed outside phone area) */}
-        <div className="pointer-events-none absolute top-4 right-4 z-40 hidden sm:block">
-          <GlassCard className="flex items-center gap-2 py-1.5 px-3 text-xs font-semibold shadow-soft">
-            <span className="grid size-6 place-items-center rounded-full bg-mint text-emerald">
-              <Leaf size={13} aria-hidden="true" />
-            </span>
-            <span className="text-ink">Calm mode · Zero flashing</span>
-          </GlassCard>
-        </div>
-
-        {/* Previous App Arrow */}
-        <button
-          type="button"
-          onClick={prev}
-          aria-label="Previous app"
-          className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-40 grid size-10 sm:size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface/90 text-ink shadow-soft backdrop-blur transition hover:scale-105 hover:bg-surface active:scale-95"
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-
-        {/* Next App Arrow */}
-        <button
-          type="button"
-          onClick={next}
-          aria-label="Next app"
-          className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-40 grid size-10 sm:size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface/90 text-ink shadow-soft backdrop-blur transition hover:scale-105 hover:bg-surface active:scale-95"
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
+      <div className="relative isolate flex min-h-[472px] sm:min-h-[580px] items-center justify-center px-2 py-6">
 
         {/* Carousel Phones Track */}
-        <div className="relative flex h-[500px] w-full items-center justify-center">
+        <div className="relative flex h-[422px] w-full sm:h-[514px] items-center justify-center">
           {heroApps.map((item, idx) => {
             const count = heroApps.length;
             // Calculate relative offset (-1: left, 0: center, 1: right, others: background)
@@ -130,11 +87,11 @@ export function HeroDeviceShowcase() {
             let styleClass = "opacity-0 pointer-events-none scale-[0.6] z-0";
 
             if (isCenter) {
-              styleClass = "translate-x-0 scale-100 rotate-0 z-30 opacity-100 shadow-lift";
+              styleClass = "z-30 origin-top scale-[0.82] opacity-100 sm:scale-100";
             } else if (isLeft) {
-              styleClass = "-translate-x-[150px] sm:-translate-x-[190px] lg:-translate-x-[220px] scale-[0.80] sm:scale-[0.83] -rotate-[7deg] z-10 opacity-60 sm:opacity-75 hover:opacity-100 hover:scale-[0.85] cursor-pointer";
+              styleClass = "-translate-x-[79px] min-[380px]:-translate-x-[103px] sm:-translate-x-[135px] 2xl:-translate-x-[165px] origin-top translate-y-9 scale-[0.66] sm:origin-center sm:translate-y-0 sm:scale-[0.83] -rotate-[7deg] z-10 opacity-70 hover:opacity-100 sm:opacity-75 sm:hover:scale-[0.85] cursor-pointer";
             } else if (isRight) {
-              styleClass = "translate-x-[150px] sm:translate-x-[190px] lg:translate-x-[220px] scale-[0.80] sm:scale-[0.83] rotate-[7deg] z-10 opacity-60 sm:opacity-75 hover:opacity-100 hover:scale-[0.85] cursor-pointer";
+              styleClass = "translate-x-[79px] min-[380px]:translate-x-[103px] sm:translate-x-[135px] 2xl:translate-x-[165px] origin-top translate-y-9 scale-[0.66] sm:origin-center sm:translate-y-0 sm:scale-[0.83] rotate-[7deg] z-10 opacity-70 hover:opacity-100 sm:opacity-75 sm:hover:scale-[0.85] cursor-pointer";
             }
 
             return (
@@ -145,7 +102,15 @@ export function HeroDeviceShowcase() {
                   "absolute top-0 transition-all duration-500 ease-out select-none",
                   styleClass
                 )}
+                inert={!isCenter && !isLeft && !isRight}
                 role={isCenter ? "region" : "button"}
+                tabIndex={isLeft || isRight ? 0 : undefined}
+                onKeyDown={(event) => {
+                  if (event.target === event.currentTarget && !isCenter && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    setActive(idx);
+                  }
+                }}
                 aria-label={isCenter ? `Active interactive demo: ${item.name}` : `Switch to ${item.name}`}
                 title={!isCenter ? `Click to view ${item.name}` : undefined}
               >
@@ -154,10 +119,12 @@ export function HeroDeviceShowcase() {
                   <div className="absolute inset-0 z-40 rounded-[44px] bg-black/5 hover:bg-transparent transition" />
                 )}
 
-                {item.slug === "bloomlearn" && <BloomLearnPhone />}
-                {item.slug === "angel-talk" && <AngelTalkPhone />}
-                {item.slug === "bloom-focus" && <BloomFocusPhone />}
-                {item.slug === "nexia-bridge" && <NexiaBridgePhone />}
+                <div inert={!isCenter}>
+                  {item.slug === "bloomlearn" && <BloomLearnPhone />}
+                  {item.slug === "angel-talk" && <AngelTalkPhone />}
+                  {item.slug === "bloom-focus" && <BloomFocusPhone showStart={false} />}
+                  {item.slug === "nexia-bridge" && <NexiaBridgePhone />}
+                </div>
               </div>
             );
           })}
@@ -170,7 +137,7 @@ export function HeroDeviceShowcase() {
         <div
           role="tablist"
           aria-label="Select hero app"
-          className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-line bg-surface/80 p-1.5 shadow-soft backdrop-blur-md"
+          className="flex w-full flex-wrap items-center justify-center gap-1 border-b border-line pb-2 sm:gap-2"
         >
           {heroApps.map((item, idx) => {
             const isSelected = active === idx;
@@ -181,26 +148,22 @@ export function HeroDeviceShowcase() {
                 aria-selected={isSelected}
                 onClick={() => setActive(idx)}
                 className={cx(
-                  "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer",
+                  "inline-flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold transition cursor-pointer sm:px-3.5",
                   isSelected
-                    ? "bg-ink text-white shadow-lift scale-[1.02]"
+                    ? "bg-ink text-bg"
                     : "text-ink-soft hover:bg-accent-soft hover:text-ink"
                 )}
               >
                 <span>{item.name}</span>
-                {isSelected && (
-                  <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-                )}
               </button>
             );
           })}
         </div>
 
         {/* Dynamic App Feature Highlight Pill */}
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface/90 px-4 py-2 text-xs font-medium text-ink-soft shadow-xs backdrop-blur">
-          <ActiveIcon size={14} className="shrink-0 text-accent" aria-hidden="true" />
-          <span className="font-bold text-ink">{activeApp.name}:</span>
-          <span className="truncate">{activeApp.highlight}</span>
+        <div className="flex items-start gap-2 px-2 text-sm font-medium text-ink-soft">
+          <ActiveIcon size={14} className="mt-1 shrink-0 text-accent" aria-hidden="true" />
+          <span aria-live="polite"><strong className="text-ink">{activeApp.name}</strong> ? {activeApp.highlight}</span>
         </div>
       </div>
     </div>

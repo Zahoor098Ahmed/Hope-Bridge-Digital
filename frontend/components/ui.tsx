@@ -69,7 +69,7 @@ export const h1Class = "text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.98] trackin
 export const h2Class = "text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.03] tracking-[-0.03em] text-balance";
 export const leadClass = "text-[clamp(1.05rem,1.5vw,1.25rem)] leading-relaxed text-ink-soft text-pretty";
 /** Italic serif accent used for one emphasised word in a headline. */
-export const emClass = "font-display italic font-normal text-accent";
+export const emClass = "font-display italic font-normal text-accent squiggle [box-decoration-break:clone]";
 
 export function SectionHead({
   index,
