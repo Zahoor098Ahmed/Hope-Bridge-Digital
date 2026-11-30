@@ -121,7 +121,7 @@ export function HeroDeviceShowcase() {
 
                 <div inert={!isCenter}>
                   {item.slug === "bloomlearn" && <BloomLearnPhone />}
-                  {item.slug === "angel-talk" && <AngelTalkPhone />}
+                  {item.slug === "angel-talk" && <AngelTalkPhone showLanguageSwitch />}
                   {item.slug === "bloom-focus" && <BloomFocusPhone showStart={false} />}
                   {item.slug === "nexia-bridge" && <NexiaBridgePhone />}
                 </div>
