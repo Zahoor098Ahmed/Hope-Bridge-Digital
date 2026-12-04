@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Lilita_One, Nunito } from "next/font/google";
 import { Header } from "@/components/Header";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { ChromeGate } from "@/components/ChromeGate";
+import { CartProvider } from "@/components/CartProvider";
 import { Footer } from "@/components/Footer";
+import { MovieLoader } from "@/components/MovieLoader";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Fraunces (soft, warm editorial serif) for display; Plus Jakarta Sans for reading and UI.
-const fraunces = Fraunces({ subsets: ["latin"], axes: ["SOFT", "opsz"], style: ["normal", "italic"], variable: "--font-fraunces" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+// Lilita One (playful, chunky kids display) for headings; Nunito (rounded humanist sans) for reading and UI.
+const lilita = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font-lilita" });
+const nunito = Nunito({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-nunito" });
 
 export const metadata: Metadata = {
   title: {
@@ -25,31 +29,36 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#12142b",
+  themeColor: "#fffdf5",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // overflow-x-clip: the page can never be dragged sideways on phones, even if a child is too wide.
-    <html lang="en" className={`${fraunces.variable} ${jakarta.variable} overflow-x-clip`} data-calm="false" suppressHydrationWarning>
+    <html lang="en" className={`${lilita.variable} ${nunito.variable} overflow-x-clip`} data-calm="false" suppressHydrationWarning>
       <head>
-        {/* Apply calm mode before paint so sensitive visitors never see motion. */}
+        {/* Apply calm mode and saved theme before paint so there is no flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("hb-calm")==="true")document.documentElement.dataset.calm="true"}catch(e){}`,
+            __html: `try{if(localStorage.getItem("hb-calm")==="true")document.documentElement.dataset.calm="true";var t=localStorage.getItem("hb-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`,
           }}
         />
+        <noscript><style>{".hl,.hi,.sun-rise{opacity:1!important}"}</style></noscript>
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="absolute top-2 -left-[999px] z-[100] rounded-full bg-ink px-5 py-2.5 text-bg focus:left-4"
         >
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        <MovieLoader />
+        <CartProvider>
+          <SmoothScroll />
+          <ChromeGate><Header /></ChromeGate>
+          <main id="main">{children}</main>
+          <ChromeGate><Footer /></ChromeGate>
+        </CartProvider>
       </body>
     </html>
   );

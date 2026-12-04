@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight, Globe, HeartHandshake, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { apps } from "@/lib/apps";
 import { site } from "@/lib/site";
-import { LogoMark } from "./Logo";
+import { Brand } from "./Brand";
+import { NewsletterForm } from "./NewsletterForm";
+import { LazyBg } from "./LazyBg";
 import { ButtonLink, Container } from "./ui";
 
-const linkClass = "text-white/65 no-underline transition hover:text-white";
+const linkClass = "text-white/70 no-underline transition hover:text-[#ffe45e]";
 
 const columns: { title: string; links: [string, string][] }[] = [
   {
@@ -28,41 +30,72 @@ const columns: { title: string; links: [string, string][] }[] = [
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-night text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grain opacity-[0.07]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-violet/25 blur-[120px]" />
+    <footer
+      style={{
+        backgroundImage:
+          "radial-gradient(1200px 520px at 12% -10%, rgb(255 143 177 / 0.22), transparent 60%), radial-gradient(1000px 480px at 88% 0%, rgb(125 255 208 / 0.16), transparent 60%), linear-gradient(180deg, #0f3b40 0%, #0a2a2e 100%)",
+      }}
+      className="relative overflow-hidden bg-[#0a2a2e] text-white"
+    >
+      {/* soft twinkling dots */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(rgb(255_255_255/0.28)_1.2px,transparent_1.6px)] [background-size:46px_46px] [mask-image:linear-gradient(to_bottom,#000,transparent_70%)]"
+      />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[56rem] -translate-x-1/2 rounded-full bg-[#ffe45e]/15 blur-[120px]" />
 
       <Container className="relative">
-        {/* Closing statement */}
-        <div className="flex flex-col items-start justify-between gap-8 border-b border-white/10 py-16 md:flex-row md:items-end md:py-20">
-          <h2 className="max-w-[640px] text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.04] tracking-[-0.03em]">
-            Every child has something to say. <span className="font-normal text-white/50 italic">Let&apos;s help them say it.</span>
-          </h2>
-          <ButtonLink href="/#contact" variant="white">
-            Start a conversation
-          </ButtonLink>
+        {/* Closing statement + Newsletter on same row */}
+        <div className="flex flex-col items-start justify-between gap-8 border-b border-white/10 py-14 lg:flex-row lg:items-end lg:py-18">
+          <div>
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-[#ffe45e]">
+              <Sparkles size={13} aria-hidden="true" />
+              Built for autistic children &amp; their families
+            </span>
+            <h2 className="max-w-[600px] text-[clamp(2rem,4vw,3.3rem)] leading-[1.04] tracking-[0.01em] text-white">
+              Every child has something to say. <span className="text-[#ff8a6b]">Let&apos;s help them say it.</span>
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-end gap-3 sm:flex-nowrap sm:gap-4">
+            <NewsletterForm />
+            <ButtonLink href="/#contact" variant="primary" className="shrink-0">
+              Start a conversation
+            </ButtonLink>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-10 py-14 min-[440px]:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 py-12 min-[440px]:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="min-[440px]:col-span-2 md:col-span-1">
-            <Link href="/" className="mb-5 inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-white no-underline">
-              <LogoMark className="size-10" />
-              <span>
-                Hope Bridge <span className="font-display font-normal italic">Digital</span>
-              </span>
-            </Link>
-            <p className="mb-5 max-w-[320px] text-white/65">{site.tagline}</p>
-            <a href={`mailto:${site.email}`} className={`${linkClass} inline-flex items-center gap-2 [overflow-wrap:anywhere]`}>
-              <Mail size={16} aria-hidden="true" /> {site.email}
+            <Brand onDark size="lg" className="mb-4" />
+            <p className="mb-4 max-w-[320px] text-sm leading-relaxed text-white/70">{site.tagline}</p>
+            <a href={`mailto:${site.email}`} className={`${linkClass} inline-flex items-center gap-2 text-sm font-semibold [overflow-wrap:anywhere]`}>
+              <Mail size={16} className="text-[#ff8a6b]" aria-hidden="true" /> {site.email}
             </a>
+
+            {/* Trust highlights */}
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-bold text-white/85">
+                <ShieldCheck size={12} className="text-[#7dffd0]" aria-hidden="true" />
+                Zero ads
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-bold text-white/85">
+                <Globe size={12} className="text-[#ffe45e]" aria-hidden="true" />
+                English &amp; العربية
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-bold text-white/85">
+                <HeartHandshake size={12} className="text-[#ff8a6b]" aria-hidden="true" />
+                Sensory-safe
+              </span>
+            </div>
           </div>
           <div>
-            <h4 className="mb-4 text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-white/45">Our apps</h4>
+            <h4 className="mb-4 text-[0.74rem] font-extrabold uppercase tracking-[0.2em] text-white/45">Our apps</h4>
             <ul className="grid gap-3">
               {apps.map((a) => (
                 <li key={a.slug}>
-                  <Link href={`/apps/${a.slug}`} className={`${linkClass} group inline-flex items-center gap-1`}>
-                    {a.name}
+                  <Link href={`/apps/${a.slug}`} className={`${linkClass} group inline-flex items-center gap-2 font-semibold`}>
+                    <span aria-hidden="true" style={{ backgroundColor: a.accent }} className="size-2 shrink-0 rounded-full" />
+                    <span>{a.name}</span>
                     <ArrowUpRight size={14} className="opacity-0 transition group-hover:opacity-100" aria-hidden="true" />
                   </Link>
                 </li>
@@ -71,11 +104,11 @@ export function Footer() {
           </div>
           {columns.map((col) => (
             <div key={col.title}>
-              <h4 className="mb-4 text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-white/45">{col.title}</h4>
+              <h4 className="mb-4 text-[0.74rem] font-extrabold uppercase tracking-[0.2em] text-white/45">{col.title}</h4>
               <ul className="grid gap-3">
                 {col.links.map(([label, href]) => (
                   <li key={label}>
-                    <Link href={href} className={linkClass}>
+                    <Link href={href} className={`${linkClass} font-semibold`}>
                       {label}
                     </Link>
                   </li>
@@ -85,25 +118,30 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="grid gap-3 border-t border-white/10 py-8 text-[0.82rem] leading-relaxed text-white/45">
+        {/* Legal, credits & bottom bar */}
+        <div className="grid gap-3 border-t border-white/10 py-7 text-[0.8rem] leading-relaxed text-white/50">
           <p>
             Our apps support communication, learning and therapy practice. They are not medical devices and do not diagnose or
             treat any condition. Always follow the guidance of your child&apos;s healthcare professional.
           </p>
           <p>Credits: ARASAAC pictograms (CC BY-NC-SA) · OpenSymbols · Global Digital Library · Microsoft Fluent Emoji 3D (MIT licence).</p>
-          <p>
-            © {new Date().getFullYear()} {site.name}. Made with care for every child.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-white/65">
+            <p>© {new Date().getFullYear()} {site.name}. Made with care for every child.</p>
+            <a href="#main" className="font-bold text-white/75 no-underline transition hover:text-[#ffe45e]">
+              Back to top ↑
+            </a>
+          </div>
         </div>
       </Container>
 
-      {/* Oversized wordmark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none -mb-[0.22em] text-center font-display text-[19vw] leading-[0.8] font-medium tracking-[-0.05em] whitespace-nowrap text-white/[0.05] select-none"
+      {/* Oversized wordmark, filled with the forest illustration */}
+      <LazyBg
+        src="/footer-forest.jpg"
+        style={{ backgroundSize: "cover", backgroundPosition: "50% 62%" }}
+        className="pointer-events-none mt-[3vw] -mb-[0.2em] origin-bottom bg-clip-text text-center font-display text-[17.2vw] leading-[0.95] font-normal tracking-[0.005em] whitespace-nowrap text-transparent select-none [transform:scaleY(1.18)] [-webkit-background-clip:text] [-webkit-text-fill-color:transparent]"
       >
         Hope Bridge
-      </div>
+      </LazyBg>
     </footer>
   );
 }

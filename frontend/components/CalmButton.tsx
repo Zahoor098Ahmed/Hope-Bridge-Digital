@@ -9,7 +9,7 @@ export function CalmButton() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("hb-calm-toggle"))}
-      className={buttonClass("outline", "px-5")}
+      className={buttonClass("ghost", "px-5")}
     >
       <Moon size={16} aria-hidden="true" /> Try Calm mode
     </button>

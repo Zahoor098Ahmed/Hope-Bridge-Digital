@@ -30,24 +30,44 @@ function Phone({ children, className, label, language = "en" }: { children: Reac
     <div
       className={cx(
         !className?.includes("absolute") && "relative",
-        "w-[258px] shrink-0 rounded-[44px] bg-[linear-gradient(150deg,#34385a_0%,#14162a_45%,#262846_100%)] p-[9px] shadow-phone ring-1 ring-white/10 transition-transform duration-300 hover:[animation-play-state:paused]",
+        // iPhone 17 Pro style: brushed aluminium frame with a soft specular sweep
+        "w-[258px] shrink-0 rounded-[50px] bg-[linear-gradient(140deg,#eef0f5_0%,#9aa2b2_22%,#d5d9e3_48%,#7b8394_72%,#c3c8d4_100%)] p-[3px] shadow-phone transition-transform duration-300 hover:[animation-play-state:paused]",
         className
       )}
       role="region"
       aria-label={label}
     >
-      {/* side buttons */}
-      <span aria-hidden="true" className="absolute top-28 -left-[3px] h-10 w-[3px] rounded-l bg-[#262846]" />
-      <span aria-hidden="true" className="absolute top-40 -left-[3px] h-14 w-[3px] rounded-l bg-[#262846]" />
-      <span aria-hidden="true" className="absolute top-32 -right-[3px] h-16 w-[3px] rounded-r bg-[#262846]" />
-      <div lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="relative flex h-[496px] flex-col overflow-hidden rounded-[36px] bg-white font-sans text-xs leading-snug text-[#232546]">
-        <div className="relative z-10 mx-auto mt-2 mb-1.5 h-[20px] w-[76px] shrink-0 rounded-full bg-[#0c0d1c]" />
-        {children}
-        {/* glass reflection */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.22)_0%,transparent_28%)]"
-        />
+      {/* side hardware: action button, volume up / down, power, camera control */}
+      <span aria-hidden="true" className="absolute top-[88px] -left-[2.5px] h-[18px] w-[3px] rounded-l-[2px] bg-[linear-gradient(90deg,#8b93a3,#d5d9e3)]" />
+      <span aria-hidden="true" className="absolute top-[124px] -left-[2.5px] h-[36px] w-[3px] rounded-l-[2px] bg-[linear-gradient(90deg,#8b93a3,#d5d9e3)]" />
+      <span aria-hidden="true" className="absolute top-[170px] -left-[2.5px] h-[36px] w-[3px] rounded-l-[2px] bg-[linear-gradient(90deg,#8b93a3,#d5d9e3)]" />
+      <span aria-hidden="true" className="absolute top-[140px] -right-[2.5px] h-[62px] w-[3px] rounded-r-[2px] bg-[linear-gradient(270deg,#8b93a3,#d5d9e3)]" />
+      <span aria-hidden="true" className="absolute top-[300px] -right-[2.5px] h-[44px] w-[3px] rounded-r-[2px] bg-[linear-gradient(270deg,#8b93a3,#d5d9e3)]" />
+
+      {/* black glass bezel */}
+      <div className="rounded-[47px] bg-black p-[6px] ring-1 ring-black/80">
+        <div lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="relative flex h-[520px] flex-col overflow-hidden rounded-[41px] bg-white font-sans text-xs leading-snug text-[#232546]">
+          {/* status bar + Dynamic Island */}
+          <div aria-hidden="true" className="relative z-20 flex h-[34px] shrink-0 items-center justify-between px-6 pt-1 text-[#0c0d1c]">
+            <span className="w-[54px] text-[11px] font-bold tracking-tight [direction:ltr]">9:41</span>
+            <span className="absolute top-[9px] left-1/2 h-[23px] w-[84px] -translate-x-1/2 rounded-full bg-black shadow-[inset_0_0_0_1px_rgb(255_255_255/0.04)]">
+              <span className="absolute top-1/2 right-[9px] size-[7px] -translate-y-1/2 rounded-full bg-[#10142a] ring-1 ring-[#1d2447]" />
+            </span>
+            <span className="flex w-[54px] items-center justify-end gap-[3px] [direction:ltr]">
+              <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor"><rect x="0" y="6.5" width="2.4" height="3.5" rx=".7" /><rect x="4" y="4.5" width="2.4" height="5.5" rx=".7" /><rect x="8" y="2.2" width="2.4" height="7.8" rx=".7" /><rect x="12" y="0" width="2.4" height="10" rx=".7" /></svg>
+              <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M1 3.6a8.6 8.6 0 0 1 12 0" /><path d="M3.3 6a5.3 5.3 0 0 1 7.4 0" /><circle cx="7" cy="8.4" r=".6" fill="currentColor" /></svg>
+              <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x=".5" y=".5" width="18" height="9" rx="2.6" stroke="currentColor" opacity=".45" /><rect x="2" y="2" width="14" height="6" rx="1.5" fill="currentColor" /><path d="M20 3.4v3.2c.7-.2 1.2-.9 1.2-1.6s-.5-1.4-1.2-1.6z" fill="currentColor" opacity=".5" /></svg>
+            </span>
+          </div>
+          {children}
+          {/* home indicator */}
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-[5px] left-1/2 z-20 h-[4px] w-[92px] -translate-x-1/2 rounded-full bg-[#0c0d1c]/85" />
+          {/* glass reflection */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(115deg,rgb(255_255_255/0.2)_0%,transparent_26%)]"
+          />
+        </div>
       </div>
     </div>
   );

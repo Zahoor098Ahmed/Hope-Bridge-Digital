@@ -30,6 +30,14 @@ import {
 import { AppPhonePair } from "@/components/Mockups";
 import { AppMark } from "@/components/AppMark";
 import { Icon } from "@/components/Icon";
+import { AngelExtras } from "@/components/AngelExtras";
+import { BloomSteps, BloomChapters } from "@/components/BloomExtras";
+import { NexiaPortals } from "@/components/NexiaPortals";
+import { HeroWorlds, FocusGames } from "@/components/FocusExtras";
+import { TryFrame } from "@/components/TryFrame";
+import { WhoList } from "@/components/WhoList";
+import { HowSteps } from "@/components/HowSteps";
+import { FeatureBento } from "@/components/FeatureBento";
 import { FunCard, FunList, toneAt } from "@/components/FunCard";
 import { Emoji } from "@/components/Emoji";
 import { Reveal } from "@/components/Reveal";
@@ -44,6 +52,7 @@ import {
   Chip,
   Container,
   GlassCard,
+  buttonClass,
   Kicker,
   Section,
   SectionHead,
@@ -134,50 +143,50 @@ export default async function AppPage({ params }: Props) {
   ];
 
   // Bento: when the last row would hold two cards, let the first card span two columns.
-  const featureSpan = (i: number) => (app.features.length % 3 === 2 && i === 0 ? "lg:col-span-2" : "");
 
   return (
     <div style={accent(app.accent)}>
       {/* ───────────── Hero ───────────── */}
-      <section className="relative isolate overflow-hidden pt-32 pb-16 sm:pt-36 lg:pb-24">
-        <div aria-hidden="true" className="absolute inset-0 -z-10">
-          <div className="absolute -top-40 right-0 size-[640px] rounded-full bg-accent/20 blur-[120px] calm:opacity-50" />
-          <div className="absolute bottom-0 -left-40 size-[480px] rounded-full bg-accent/10 blur-[120px] calm:opacity-50" />
-          <div className="absolute inset-0 bg-grain opacity-[0.16] mix-blend-multiply" />
+      <section className="relative isolate overflow-hidden bg-bg bg-grid-kid pt-32 pb-16 sm:pt-36 lg:pb-24">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-40 right-0 size-[600px] rounded-full bg-accent/18 blur-[120px] calm:opacity-50" />
+          <div className="absolute bottom-0 -left-40 size-[480px] rounded-full bg-gold/18 blur-[120px] calm:opacity-50" />
         </div>
-        <Container className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+        <Container className="grid items-center gap-12 lg:grid-cols-[1.08fr_1fr] lg:gap-12">
           <div className="animate-fade-up">
-            <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted">
-              <Link href="/" className="no-underline hover:text-ink">
+            <nav aria-label="Breadcrumb" className="mb-7 inline-flex items-center rounded-full border border-line bg-surface/90 px-4 py-1.5 text-xs font-bold text-muted shadow-xs">
+              <Link href="/" className="no-underline transition hover:text-ink">
                 Home
               </Link>
               <span className="mx-2 opacity-50">/</span>
-              <Link href="/#apps" className="no-underline hover:text-ink">
+              <Link href="/#apps" className="no-underline transition hover:text-ink">
                 Apps
               </Link>
               <span className="mx-2 opacity-50">/</span>
               <span className="text-ink">{app.name}</span>
             </nav>
-            <div className="mb-6 flex items-center gap-4">
+            <div className="mb-5 flex items-center gap-4">
               <AppMark app={app} size="lg" />
-              <span className="text-base leading-snug font-semibold tracking-wide text-ink-soft sm:text-lg">{app.category}</span>
+              <span className="rounded-full border border-line bg-surface px-3.5 py-1 text-sm font-extrabold tracking-wide text-ink-soft shadow-xs">
+                {app.category}
+              </span>
             </div>
             <h1 className={h1Class}>
               {app.name}
-              <span className="mt-2 block text-[0.5em] leading-tight tracking-[-0.02em]"><span className={emClass}>{app.tagline}</span></span>
+              <span className="mt-2 block text-[0.48em] leading-tight tracking-[0.01em]"><span className={emClass}>{app.tagline}</span></span>
             </h1>
-            <p className={cx(leadClass, "mt-7 max-w-[620px]")}>{app.intro}</p>
+            <p className={cx(leadClass, "mt-6 max-w-[620px]")}>{app.intro}</p>
 
-            <dl className="mt-9 grid max-w-[620px] gap-0 border-y border-line">
+            <dl className="mt-8 grid max-w-[620px] gap-0 rounded-2xl border-2 border-line bg-surface/85 px-5 shadow-soft">
               {[
                 ["Platforms", app.platforms],
                 ["Languages", app.languages],
               ].map(([label, items], i) => (
-                <div key={label as string} className={cx("grid gap-3 py-4 sm:grid-cols-[140px_1fr] sm:items-center", i > 0 && "border-t border-line")}>
-                  <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">{label as string}</dt>
+                <div key={label as string} className={cx("grid gap-2 py-3.5 sm:grid-cols-[130px_1fr] sm:items-center", i > 0 && "border-t border-line")}>
+                  <dt className="text-[0.72rem] font-extrabold uppercase tracking-[0.18em] text-muted">{label as string}</dt>
                   <dd className="flex flex-wrap gap-2">
                     {(items as string[]).map((x) => (
-                      <Chip key={x} className="bg-surface">
+                      <Chip key={x} className="bg-bg">
                         {x}
                       </Chip>
                     ))}
@@ -186,7 +195,7 @@ export default async function AppPage({ params }: Props) {
               ))}
             </dl>
 
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="#try" variant="accent">
                 Try it live
               </ButtonLink>
@@ -194,7 +203,7 @@ export default async function AppPage({ params }: Props) {
                 Request access
               </ButtonLink>
             </div>
-            <StoreBadges app={app} className="mt-8" />
+            <StoreBadges app={app} className="mt-7" />
           </div>
 
           {/* Stage */}
@@ -205,23 +214,23 @@ export default async function AppPage({ params }: Props) {
 
               {/* Feature highlights placed cleanly below stage - never overlaps phone */}
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <GlassCard className="transition-all duration-300 hover:shadow-lift">
-                  <div className="mb-1 flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#6e7191]">
+                <GlassCard className="rounded-2xl border-2 border-line bg-surface shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-muted">
                     {app.slug === "angel-talk" ? (
-                      <Volume2 size={12} aria-hidden="true" style={{ color: app.accent }} />
+                      <Volume2 size={13} aria-hidden="true" style={{ color: app.accent }} />
                     ) : (
-                      <Sparkles size={12} aria-hidden="true" style={{ color: app.accent }} />
+                      <Sparkles size={13} aria-hidden="true" style={{ color: app.accent }} />
                     )}{" "}
                     {noteA[0]}
                   </div>
-                  <p className="font-display text-[0.98rem] leading-snug italic text-ink">{noteA[1]}</p>
+                  <p className="font-display text-[1.08rem] leading-snug text-ink">{noteA[1]}</p>
                 </GlassCard>
 
-                <GlassCard className="transition-all duration-300 hover:shadow-lift">
-                  <div className="mb-1 flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#6e7191]">
-                    <Sparkles size={12} aria-hidden="true" style={{ color: app.accent }} /> {noteB[0]}
+                <GlassCard className="rounded-2xl border-2 border-line bg-surface shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[0.68rem] font-extrabold uppercase tracking-[0.14em] text-muted">
+                    <Sparkles size={13} aria-hidden="true" style={{ color: app.accent }} /> {noteB[0]}
                   </div>
-                  <p className="text-[0.92rem] leading-snug font-semibold text-ink">{noteB[1]}</p>
+                  <p className="text-[0.95rem] leading-snug font-extrabold text-ink">{noteB[1]}</p>
                 </GlassCard>
               </div>
             </div>
@@ -232,13 +241,13 @@ export default async function AppPage({ params }: Props) {
       <div className="sticky top-[84px] z-40 px-3">
         <nav
           aria-label={`${app.name} sections`}
-          className="mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface/80 p-1.5 shadow-soft backdrop-blur-xl"
+          className="mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border-2 border-line bg-surface/92 p-1.5 shadow-lift backdrop-blur-xl"
         >
           {sections.map(([href, label]) => (
             <a
               key={href}
               href={href}
-              className="shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap text-ink-soft no-underline transition hover:bg-accent-soft hover:text-ink"
+              className="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold whitespace-nowrap text-ink-soft no-underline transition hover:bg-accent hover:text-white"
             >
               {label}
             </a>
@@ -249,43 +258,20 @@ export default async function AppPage({ params }: Props) {
       {/* ───────────── Live demo ───────────── */}
       <Section id="try" className="scroll-mt-36">
         <Container>
-          <SectionHead kicker="Try it live" title={title}>
+          <SectionHead kicker="02 — Try it live" title={title}>
             {text}
           </SectionHead>
-          <Reveal>
-            <div className="overflow-hidden rounded-[32px] border border-line bg-surface shadow-lift">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-line bg-bg-alt/70 px-3 py-3 sm:px-5">
-                <span className="flex gap-1.5" aria-hidden="true">
-                  <span className="size-3 rounded-full bg-[#ff6b6b]/70" />
-                  <span className="size-3 rounded-full bg-[#ffc75f]/80" />
-                  <span className="size-3 rounded-full bg-[#4cd38a]/70" />
-                </span>
-                <span className="flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold text-ink-soft">
-                  <AppMark app={app} size="sm" className="size-6! rounded-md! shadow-none!" /> Live preview · {app.name}
-                </span>
-                <span className="hidden items-center justify-self-end gap-1.5 text-sm font-semibold text-ink-soft sm:flex">
-                  <span className="size-2 rounded-full bg-accent" /> Interactive
-                </span>
-              </div>
-              <Demo />
-            </div>
-          </Reveal>
+          <TryFrame name={app.name} accent={app.accent} mark={<AppMark app={app} size="sm" className="size-6! rounded-md! shadow-none!" />}>
+            <Demo />
+          </TryFrame>
         </Container>
       </Section>
 
       {/* ───────────── Features (bento) ───────────── */}
       <Section id="features" tone="alt" className="scroll-mt-36">
         <Container>
-          <SectionHead kicker="Features" title={<>Everything inside <span className={emClass}>{app.name}</span></>} />
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {app.features.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 80} className={featureSpan(i)}>
-                <FunCard layout="panel" tone={toneAt(i)} icon={<Icon name={f.icon} />} title={f.title}>
-                  <FunList items={f.items} />
-                </FunCard>
-              </Reveal>
-            ))}
-          </div>
+          <SectionHead kicker="03 — Features" title={<>Everything inside <span className={emClass}>{app.name}</span></>} />
+          <FeatureBento accent={app.accent} features={app.features.map((f) => ({ title: f.title, items: f.items, icon: <Icon name={f.icon} /> }))} />
         </Container>
       </Section>
 
@@ -294,56 +280,32 @@ export default async function AppPage({ params }: Props) {
       {/* ───────────── Who it's for ───────────── */}
       <Section id="who" className="scroll-mt-36">
         <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead align="left" kicker="Who it's for" title={<>Made for children, and the <span className={emClass}>grown-ups beside them</span></>} className="lg:sticky lg:top-40 lg:mb-0 lg:self-start" />
-          <div className="divide-y divide-line border-y border-line">
-            {app.audience.map((a, i) => (
-              <Reveal key={a.who} delay={(i % 3) * 60} className="grid gap-2 py-6 sm:grid-cols-[56px_1fr] sm:gap-6">
-                <span className="font-display text-xl text-accent italic">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="mb-1 text-lg">{a.who}</h3>
-                  <p className="text-ink-soft">{a.how}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <SectionHead align="left" kicker="04 — Who it's for" title={<>Made for children, and the <span className={emClass}>grown-ups beside them</span></>} className="lg:sticky lg:top-40 lg:mb-0 lg:self-start" />
+          <WhoList accent={app.accent} items={app.audience} />
         </Container>
       </Section>
 
       {/* ───────────── How it works ───────────── */}
-      <Section id="how" tone="night" className="scroll-mt-36 overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/3 size-[520px] rounded-full bg-accent/30 blur-[140px]" />
-          <div className="absolute inset-0 bg-grain opacity-[0.07]" />
-        </div>
+      <Section id="how" className="scroll-mt-36 overflow-hidden">
         <Container className="relative">
           <Reveal className="mb-14 max-w-[760px]">
-            <Kicker className="text-white/70">
-              How it works
+            <Kicker className="text-ink-soft">
+              05 — How it works
             </Kicker>
             <h2 className={h2Class}>
-              Up and running in <span className="text-gold italic">three steps</span>
+              Up and running in <span className={emClass}>three steps</span>
             </h2>
           </Reveal>
-          <ol className="grid gap-4 md:grid-cols-3">
-            {app.steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 100}>
-                <li className="h-full rounded-[28px] border border-white/10 bg-white/[0.04] p-7 sm:p-8">
-                  <span className="mb-10 block font-display text-6xl leading-none text-white/25 italic">{i + 1}</span>
-                  <h3 className="mb-2 text-xl text-white">{s.title}</h3>
-                  <p className="text-white/60">{s.text}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
+          <HowSteps accent={app.accent} steps={app.steps} />
         </Container>
       </Section>
 
       {/* ───────────── Comparison ───────────── */}
       <Section id="compare" className="scroll-mt-36">
         <Container>
-          <SectionHead kicker="At a glance" title={app.comparisonTitle} />
+          <SectionHead kicker="06 — At a glance" title={app.comparisonTitle} />
           <Reveal>
-            <div role="region" aria-label={app.comparisonTitle} tabIndex={0} className="overflow-x-auto rounded-[28px] border border-line bg-surface shadow-soft">
+            <div role="region" aria-label={app.comparisonTitle} tabIndex={0} className="overflow-x-auto rounded-[28px] border-2 border-[#10201f] bg-white shadow-[6px_6px_0_#10201f]">
               <table className="w-full min-w-[720px] border-collapse text-left text-base leading-snug">
                 <thead>
                   <tr>
@@ -352,8 +314,8 @@ export default async function AppPage({ params }: Props) {
                         key={i}
                         scope="col"
                         className={cx(
-                          "px-4 py-4 align-middle text-sm font-semibold tracking-wide sm:px-6",
-                          i === 1 ? "bg-accent text-white" : "text-muted"
+                          "px-4 py-5 align-middle font-display text-base tracking-normal sm:px-6",
+                          i === 1 ? "bg-accent text-white" : "bg-[#fdeeb4] text-[#10201f]"
                         )}
                       >
                         {i === 1 ? (
@@ -370,7 +332,7 @@ export default async function AppPage({ params }: Props) {
                 </thead>
                 <tbody>
                   {app.comparison.rows.map((r) => (
-                    <tr key={r[0]} className="border-t border-line even:bg-bg/45">
+                    <tr key={r[0]} className="border-t-2 border-[#10201f]/15 transition-colors duration-300 even:bg-[#fdf8ee] hover:bg-[#e4deff]/60">
                       {r.map((cell, i) => {
                         const Cell = i === 0 ? "th" : "td";
                         return (
@@ -380,7 +342,7 @@ export default async function AppPage({ params }: Props) {
                             className={cx(
                               "px-4 py-4 align-middle sm:px-6",
                               i === 0 && "font-semibold text-ink",
-                              i === 1 && "bg-accent-soft font-semibold text-ink",
+                              i === 1 && "bg-[#e4deff]/70 font-semibold text-ink",
                               i > 1 && "text-ink-soft"
                             )}
                           >
@@ -402,20 +364,20 @@ export default async function AppPage({ params }: Props) {
       {app.faq && (
         <Section id="faq" className="scroll-mt-36">
           <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            <SectionHead align="left" kicker="FAQ" title={<>Questions <span className={emClass}>parents ask</span></>} className="lg:mb-0" />
-            <div className="divide-y divide-line border-y border-line">
-              {app.faq.map((f) => (
-                <details key={f.q} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+            <SectionHead align="left" kicker="07 — FAQ" title={<>Questions <span className={emClass}>parents ask</span></>} className="lg:mb-0" />
+            <div className="grid gap-3">
+              {app.faq.map((f, i) => (
+                <details key={f.q} style={{ backgroundColor: ["#fde1f8", "#b3fbff", "#fdeeb4", "#7dffd0", "#ffdcc7"][i % 5] }} className="group rounded-[22px] border-2 border-[#10201f] px-6 text-[#10201f] shadow-[4px_4px_0_#10201f] transition-[translate,box-shadow] duration-300 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#10201f] open:shadow-[6px_6px_0_#10201f]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-[1.2rem] leading-snug [&::-webkit-details-marker]:hidden">
                     {f.q}
                     <span
                       aria-hidden="true"
-                      className="grid size-9 shrink-0 place-items-center rounded-full border border-line transition duration-300 group-open:rotate-45 group-open:border-accent group-open:bg-accent group-open:text-white"
+                      className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-white transition duration-300 group-open:rotate-45 group-open:bg-[#10201f] group-open:text-white"
                     >
                       <Plus size={16} />
                     </span>
                   </summary>
-                  <p className="max-w-[640px] pb-6 text-ink-soft">{f.a}</p>
+                  <p className="motion-safe:animate-swap-in max-w-[640px] pb-5 font-medium text-[#1b3b3f]">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -429,49 +391,57 @@ export default async function AppPage({ params }: Props) {
           <Reveal>
             <DownloadPanel app={app} />
           </Reveal>
-          {(app.disclaimer || app.credits) && (
+          {app.disclaimer && (
             <div className={cx(noticeClass, "mt-6 grid gap-2")}>
-              {app.disclaimer && (
-                <p>
-                  <strong className="text-ink">Please note:</strong> {app.disclaimer}
-                </p>
-              )}
-              {app.credits && (
-                <p>
-                  <strong className="text-ink">Credits:</strong> {app.credits}
-                </p>
-              )}
+              <p>
+                <strong className="text-ink">Please note:</strong> {app.disclaimer}
+              </p>
             </div>
           )}
         </Container>
       </Section>
 
       {/* ───────────── Other apps ───────────── */}
-      <Section tone="alt" className="py-16! md:py-20!">
+      <Section tone="alt" className="overflow-hidden py-16! md:py-24!">
         <Container>
-          <Kicker>More from Hope Bridge Digital</Kicker>
-          <div className="grid gap-4 md:grid-cols-2">
-            {others.map((o) => (
-              <Reveal key={o.slug}>
+          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Kicker>09 — Keep exploring</Kicker>
+              <h2 className={h2Class}>
+                More from <span className={emClass}>Hope Bridge Digital</span>
+              </h2>
+            </div>
+            <Link href="/#apps" className={buttonClass("ghost")}>
+              See all apps
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </Reveal>
+          <div className="grid gap-6 md:grid-cols-2">
+            {others.map((o, i) => (
+              <Reveal key={o.slug} delay={i * 120}>
                 <Link
                   href={`/apps/${o.slug}`}
-                  style={accent(o.accent)}
-                  className="group flex items-center gap-4 rounded-[28px] border border-line bg-surface p-5 no-underline shadow-soft transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:gap-5 sm:p-8"
+                  style={{ ...accent(o.accent), backgroundColor: `color-mix(in srgb, ${o.accent} 16%, white)` }}
+                  className="group relative flex min-h-[220px] items-center gap-5 overflow-hidden rounded-[32px] border-2 border-[#10201f] p-6 text-[#10201f] no-underline shadow-[6px_6px_0_#10201f] transition-[translate,rotate,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-2 hover:rotate-[-0.8deg] hover:shadow-[10px_12px_0_#10201f] sm:gap-7 sm:p-9"
                 >
-                  {/* Smaller icon and no arrow on phones, so the card never pushes past the screen edge. */}
-                  <span className="sm:hidden">
+                  <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full opacity-30 transition-transform duration-700 group-hover:scale-150" style={{ background: o.accent }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-6 bottom-5 font-display text-[6rem] leading-none text-[#10201f]/[0.06]">
+                    0{i + 1}
+                  </span>
+                  <span className="relative transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 sm:hidden">
                     <AppMark app={o} size="md" />
                   </span>
-                  <span className="hidden sm:block">
+                  <span className="relative hidden transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 sm:block">
                     <AppMark app={o} size="lg" />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-[1.4rem] leading-tight font-medium tracking-[-0.02em] sm:text-3xl">{o.name}</h3>
-                    <span className="text-muted">{o.tagline}</span>
+                  <div className="relative min-w-0 flex-1">
+                    <h3 className="font-display text-[1.5rem] leading-tight sm:text-[2rem]">{o.name}</h3>
+                    <p className="mt-1.5 font-semibold text-[#1b3b3f]">{o.tagline}</p>
+                    <span className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#10201f] bg-white px-4 py-1.5 text-sm font-extrabold shadow-[2px_2px_0_#10201f] transition-[gap,background-color] duration-300 group-hover:gap-3.5 group-hover:bg-[#ffe45e]">
+                      Explore
+                      <ArrowUpRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
                   </div>
-                  <span className="hidden size-12 shrink-0 place-items-center rounded-full border border-line transition duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:grid">
-                    <ArrowUpRight size={20} aria-hidden="true" />
-                  </span>
                 </Link>
               </Reveal>
             ))}
@@ -506,66 +476,8 @@ function Extras({ app }: { app: AppInfo }) {
   if (app.slug === "angel-talk") {
     return (
       <Section>
-        <Container className="grid gap-6 lg:grid-cols-2">
-          <Reveal className="h-full">
-            <Spotlight>
-              <Kicker>Smart verbs</Kicker>
-              <h2 className="mb-4 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.025em]">
-                Add a verb once. <span className={emClass}>Get all four forms.</span>
-              </h2>
-              <p className="mb-8 text-ink-soft">Each form gets a colour-coded badge and shares the same picture. Edit one, and the others follow.</p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {verbForms.map(([w, b, c]) => (
-                  <div key={w} className="relative rounded-2xl border border-line bg-bg px-3 pt-8 pb-5 text-center">
-                    <span className="absolute top-2.5 right-2.5 rounded-full px-2 py-0.5 text-[0.68rem] font-bold text-white" style={{ background: c }}>
-                      {b}
-                    </span>
-                    <div className="flex justify-center text-accent" aria-hidden="true">
-                      <PersonStanding size={34} />
-                    </div>
-                    <b className="mt-2 block text-lg">{w}</b>
-                  </div>
-                ))}
-              </div>
-            </Spotlight>
-          </Reveal>
-          <Reveal delay={100} className="h-full">
-            <Spotlight>
-              <Kicker>Voice Add</Kicker>
-              <h2 className="mb-6 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.025em]">
-                Build a whole board <span className={emClass}>by speaking</span>
-              </h2>
-              <q className="mb-6 block rounded-2xl bg-accent-soft p-5 font-display text-lg leading-snug italic">
-                “category fruits, sub category citrus, words orange and lemon, sub category berries, words strawberry and grapes”
-              </q>
-              <ul className="font-semibold text-ink">
-                <li>
-                  <span className="inline-flex items-center gap-2"><FolderTree size={16} className="text-accent" aria-hidden="true" /> Fruits</span>
-                  <ul className={treeList}>
-                    <li className="py-1">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-ink-soft">
-                        <Folder size={14} className="text-amber-500" /> Citrus
-                      </span>
-                      <ul className={treeList}>
-                        <li className="py-1 text-sm font-normal text-ink">Orange</li>
-                        <li className="py-1 text-sm font-normal text-ink">Lemon</li>
-                      </ul>
-                    </li>
-                    <li className="py-1">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-ink-soft">
-                        <Folder size={14} className="text-rose-500" /> Berries
-                      </span>
-                      <ul className={treeList}>
-                        <li className="py-1 text-sm font-normal text-ink">Strawberry</li>
-                        <li className="py-1 text-sm font-normal text-ink">Grapes</li>
-                      </ul>
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-              <p className={demoNoteClass}>Everything appears in an editable review list first. Nothing is created until you confirm.</p>
-            </Spotlight>
-          </Reveal>
+        <Container>
+          <AngelExtras emClass={emClass} />
         </Container>
       </Section>
     );
@@ -579,15 +491,7 @@ function Extras({ app }: { app: AppInfo }) {
             On a phone the tabs sit in a bottom bar; on a computer they become a menu on the left. Supervisor and Administrator are
             designed for a computer, with tables and side panels.
           </SectionHead>
-          <div className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {nexiaPortals.map(([who, job], i) => (
-              <div key={who} className="bg-surface p-5 sm:p-6">
-                <span className="mb-4 block font-display text-sm text-accent italic">{String(i + 1).padStart(2, "0")}</span>
-                <b className="mb-1 block font-semibold">{who}</b>
-                <span className="text-[0.9rem] text-muted">{job}</span>
-              </div>
-            ))}
-          </div>
+          <NexiaPortals portals={nexiaPortals} accent={app.accent} />
         </Container>
       </Section>
     );
@@ -602,15 +506,7 @@ function Extras({ app }: { app: AppInfo }) {
               Children pick up to 3 heroes who live inside every game, say hello by name and cheer every win. They can even make a hero
               from a photo of a favourite toy or pet.
             </SectionHead>
-            <div className="grid gap-4 min-[440px]:grid-cols-2 lg:grid-cols-4">
-              {heroWorlds.map((w, i) => (
-                <Reveal key={w.name} delay={(i % 4) * 60}>
-                  <FunCard layout="panel" tone={toneAt(i)} icon={<Icon name={w.icon} size={26} />} title={w.name}>
-                    <p className="text-[0.9rem]">{w.heroes.join(" · ")}</p>
-                  </FunCard>
-                </Reveal>
-              ))}
-            </div>
+            <HeroWorlds accent={app.accent} worlds={heroWorlds.map((w) => ({ name: w.name, heroes: w.heroes, icon: <Icon name={w.icon} size={26} /> }))} />
           </Container>
         </Section>
         <Section tone="alt">
@@ -618,14 +514,7 @@ function Extras({ app }: { app: AppInfo }) {
             <SectionHead kicker="Games" title={<>15 focus games, <span className={emClass}>12+ attention skills</span></>}>
               Every game adapts as the child plays, plus a Fun Zone reward with Bubble Pop, Hero Match and Connect the Dots.
             </SectionHead>
-            <div className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-              {focusGames.map(([g, s]) => (
-                <div key={g} className="bg-surface p-4 sm:p-5">
-                  <b className="block font-semibold">{g}</b>
-                  <span className="text-[0.86rem] text-muted">{s}</span>
-                </div>
-              ))}
-            </div>
+            <FocusGames accent={app.accent} games={focusGames} />
           </Container>
         </Section>
       </>
@@ -641,15 +530,7 @@ function Extras({ app }: { app: AppInfo }) {
             <SectionHead kicker="How a lesson works" title={<>One chapter, <span className={emClass}>four calm steps</span></>}>
               Every BloomLearn lesson follows the same predictable pattern, so children always know what comes next.
             </SectionHead>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {bloomLessonSteps.map(({ icon: Artwork, title, text }, i) => (
-                <Reveal key={title} delay={i * 70}>
-                  <FunCard layout="panel" tone={toneAt(i)} icon={<Artwork size={22} strokeWidth={1.75} />} title={title}>
-                    <p>{text}</p>
-                  </FunCard>
-                </Reveal>
-              ))}
-            </div>
+            <BloomSteps accent={app.accent} steps={bloomLessonSteps.map(({ icon: Artwork, title, text }) => ({ icon: <Artwork size={22} strokeWidth={1.9} />, title, text }))} />
           </Container>
         </Section>
 
@@ -660,57 +541,12 @@ function Extras({ app }: { app: AppInfo }) {
               Lessons are organised by subject, grade and chapter, so revision at home follows the school book.
             </SectionHead>
 
-            <Reveal className="mb-5 flex items-center gap-3">
-              <FlaskConical size={32} strokeWidth={1.7} className="shrink-0 text-accent" aria-hidden="true" />
-              <h3 className="text-xl">Science · Grade 3 · 13 chapters</h3>
-            </Reveal>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {bloomScienceChapters.map((ch, i) => (
-                <Reveal key={ch.id} delay={(i % 4) * 50}>
-                  <Spotlight className="flex h-full flex-col">
-                    <div className="mb-4 flex items-center justify-between gap-3">
-                      <span className="grid size-14 shrink-0 place-items-center rounded-2xl border border-accent/15 bg-accent-soft text-accent">
-                        <Icon name={ch.icon} size={29} />
-                      </span>
-                      <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.72rem] font-bold text-accent">
-                        Chapter {ch.number}
-                      </span>
-                    </div>
-                    <h4 className="mb-3 text-lg leading-snug">{ch.title}</h4>
-                    <div className="mt-auto flex flex-wrap gap-1.5">
-                      {ch.concepts.map((c) => (
-                        <span key={c} className="rounded-md bg-bg px-2 py-0.5 text-[0.74rem] font-medium text-muted">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-                  </Spotlight>
-                </Reveal>
-              ))}
-            </div>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {bloomOtherSubjects.map((s) => (
-                <Reveal key={s.title}>
-                  <div className="h-full rounded-[28px] border border-line bg-surface p-6 shadow-soft sm:p-8">
-                    <div className="mb-5 flex items-center gap-3">
-                      <Icon name={s.icon} size={29} className="shrink-0 text-accent" />
-                      <h3 className="text-xl">{s.title}</h3>
-                    </div>
-                    <ol className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                      {s.chapters.map((c, i) => (
-                        <li key={c} className="flex items-center gap-3 text-[0.95rem] text-ink-soft">
-                          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-[0.72rem] font-bold text-accent">
-                            {i + 1}
-                          </span>
-                          {c}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
+            <BloomChapters
+              accent={app.accent}
+              scienceIcon={<FlaskConical strokeWidth={1.9} aria-hidden="true" />}
+              chapters={bloomScienceChapters.map((ch) => ({ id: ch.id, number: ch.number, title: ch.title, concepts: ch.concepts, icon: <Icon name={ch.icon} size={29} /> }))}
+              subjects={bloomOtherSubjects.map((o) => ({ title: o.title, chapters: o.chapters, icon: <Icon name={o.icon} size={24} /> }))}
+            />
           </Container>
         </Section>
       </>

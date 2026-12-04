@@ -8,13 +8,13 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 }
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("mx-auto w-full max-w-[1240px] px-4 sm:px-8 2xl:max-w-[1360px]", className)}>{children}</div>;
+  return <div className={cx("mx-auto w-full max-w-[1920px] px-3 sm:px-8 lg:px-[80px]", className)}>{children}</div>;
 }
 
 const tones = {
-  paper: "",
-  alt: "bg-bg-alt",
-  night: "bg-night text-white",
+  paper: "bg-bg",
+  alt: "bg-bg-alt bg-waves-kid",
+  night: "bg-mint/70 text-ink",
 };
 
 export function Section({
@@ -31,7 +31,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} style={style} className={cx("relative scroll-mt-24 py-20 md:py-28 2xl:py-32", tones[tone], className)}>
+    <section id={id} style={style} className={cx("relative scroll-mt-5 py-20 md:scroll-mt-3 md:py-28 2xl:py-32", tones[tone], className)}>
       {children}
     </section>
   );
@@ -65,11 +65,11 @@ export function Badge({ children, className }: { children: ReactNode; className?
   );
 }
 
-export const h1Class = "text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.98] tracking-[-0.035em] text-balance";
-export const h2Class = "text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.03] tracking-[-0.03em] text-balance";
-export const leadClass = "text-[clamp(1.05rem,1.5vw,1.25rem)] leading-relaxed text-ink-soft text-pretty";
-/** Italic serif accent used for one emphasised word in a headline. */
-export const emClass = "font-display italic font-normal text-accent squiggle [box-decoration-break:clone]";
+export const h1Class = "text-[clamp(2.7rem,6vw,5.1rem)] leading-[0.98] tracking-[0.01em] text-ink text-balance";
+export const h2Class = "text-[clamp(2.1rem,4.4vw,4.2rem)] leading-[1.03] tracking-[0.01em] text-ink text-balance";
+export const leadClass = "text-[clamp(1.05rem,1.45vw,1.22rem)] leading-relaxed text-ink-soft text-pretty font-medium";
+/** Coral highlight with sunny yellow wavy underline for one emphasised word in a headline. */
+export const emClass = "text-brand squiggle [box-decoration-break:clone]";
 
 export function SectionHead({
   index,
@@ -78,6 +78,7 @@ export function SectionHead({
   children,
   align = "center",
   className,
+  size = "default",
 }: {
   index?: string;
   kicker?: ReactNode;
@@ -85,27 +86,46 @@ export function SectionHead({
   children?: ReactNode;
   align?: "center" | "left";
   className?: string;
+  size?: "default" | "xl" | "line";
 }) {
+  const line = size === "line"; // standard heading size; stays on one line only where the screen is wide enough
+  const xl = size === "xl" || line;
   return (
-    <Reveal className={cx("mb-12 md:mb-16", align === "center" ? "mx-auto max-w-[780px] text-center" : "max-w-[720px]", className)}>
+    <Reveal className={cx("mb-12 md:mb-16", align === "center" ? (xl ? "mx-auto w-full text-center" : "mx-auto max-w-[780px] text-center") : "max-w-[720px]", className)}>
       {kicker && <Kicker index={index}>{kicker}</Kicker>}
-      <h2 className={h2Class}>{title}</h2>
-      {children && <p className={cx(leadClass, "mt-5", align === "center" && "mx-auto max-w-[620px]")}>{children}</p>}
+      <h2 className={cx(h2Class, line ? "min-[1750px]:whitespace-nowrap" : xl && "md:whitespace-nowrap")}>{title}</h2>
+      {children && <p className={cx(leadClass, "mt-5", align === "center" && ("mx-auto max-w-[620px]"))}>{children}</p>}
     </Reveal>
   );
 }
 
-const buttonBase =
-  "group inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 whitespace-nowrap rounded-full text-[0.95rem] font-semibold no-underline transition duration-300 ease-out active:scale-[0.98]";
+const buttonBase = cx(
+  "group relative inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full text-[0.95rem] font-extrabold tracking-tight no-underline",
+  "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:translate-y-0 active:scale-[0.97]",
+  "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#1b3b3f]/60",
+  "disabled:pointer-events-none disabled:opacity-50",
+  // light sweep across every button on hover
+  "before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:bg-linear-to-r before:from-transparent before:via-white/40 before:to-transparent before:transition-transform before:duration-700 hover:before:translate-x-full"
+);
+// One system: coral = main action, white/dark = secondary on any background, accent = per-app, sunny = nav CTA.
 const buttonVariants = {
-  primary: "bg-ink pr-2 pl-6 text-bg shadow-[0_10px_30px_-12px_rgb(18_20_43/0.6)] hover:shadow-[0_16px_40px_-14px_rgb(18_20_43/0.7)]",
-  accent: "bg-accent pr-2 pl-6 text-white shadow-[0_10px_30px_-12px_var(--accent)]",
-  ghost: "border border-line bg-surface/80 px-6 text-ink backdrop-blur hover:border-ink/30 hover:bg-surface",
-  white: "bg-white pr-2 pl-6 text-[#12142b] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]",
-  outline: "border border-white/25 px-6 text-white hover:border-white/60 hover:bg-white/5",
+  primary:
+    "bg-linear-to-b from-[#ff7352] to-[#f2481f] pr-2 pl-6 text-white shadow-[0_10px_24px_-8px_rgb(242_72_31/0.55),inset_0_1.5px_0_rgb(255_255_255/0.35)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px_rgb(242_72_31/0.65),inset_0_1.5px_0_rgb(255_255_255/0.35)]",
+  sunny:
+    "bg-linear-to-b from-[#ffe94d] to-[#ffcf12] pr-2 pl-5 text-[#1b3b3f] shadow-[0_8px_20px_-6px_rgb(255_200_20/0.6),inset_0_1.5px_0_rgb(255_255_255/0.55)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgb(255_200_20/0.75),inset_0_1.5px_0_rgb(255_255_255/0.55)]",
+  accent:
+    "bg-linear-to-b from-[color-mix(in_srgb,var(--accent)_82%,white)] to-[var(--accent)] pr-2 pl-6 text-white shadow-[0_10px_24px_-8px_var(--accent),inset_0_1.5px_0_rgb(255_255_255/0.35)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px_var(--accent),inset_0_1.5px_0_rgb(255_255_255/0.35)]",
+  white:
+    "bg-white pr-2 pl-6 text-[#1b3b3f] shadow-[0_10px_24px_-8px_rgb(27_59_63/0.22),inset_0_-2px_0_rgb(27_59_63/0.05)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px_rgb(27_59_63/0.3)]",
+  dark:
+    "bg-ink pr-2 pl-6 text-bg shadow-[0_10px_24px_-8px_rgb(27_59_63/0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px_rgb(27_59_63/0.55)]",
+  ghost:
+    "border-2 border-ink/80 bg-transparent px-6 text-ink hover:-translate-y-0.5 hover:bg-ink hover:text-bg",
+  outline:
+    "border border-ink/15 bg-surface/85 px-6 text-ink shadow-soft hover:-translate-y-0.5 hover:border-ink/35 hover:bg-surface",
 };
 export type ButtonVariant = keyof typeof buttonVariants;
-const withArrow: ButtonVariant[] = ["primary", "accent", "white"];
+const withArrow: ButtonVariant[] = ["primary", "sunny", "accent", "white", "dark"];
 
 export function buttonClass(variant: ButtonVariant = "primary", className?: string) {
   return cx(buttonBase, buttonVariants[variant], className);
@@ -135,13 +155,15 @@ export function ButtonLink({
   return (
     <Link {...props} className={buttonClass(variant, className)}>
       {children}
-      {withArrow.includes(variant) && <ArrowChip className={variant === "white" ? "bg-[#12142b]/8" : undefined} />}
+      {withArrow.includes(variant) && (
+        <ArrowChip className={variant === "white" || variant === "sunny" ? "bg-[#1b3b3f]/10 text-[#1b3b3f]" : variant === "dark" ? "bg-white/15" : undefined} />
+      )}
     </Link>
   );
 }
 
 export const cardClass =
-  "rounded-[28px] border border-line bg-surface p-6 shadow-soft transition duration-500 ease-out hover:-translate-y-1 hover:shadow-lift sm:p-8";
+  "rounded-[26px] border-2 border-line bg-surface p-6 shadow-soft transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift sm:p-8";
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cx(cardClass, "h-full", className)}>{children}</div>;

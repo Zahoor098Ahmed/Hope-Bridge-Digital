@@ -1,17 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Sparkles,
-  Volume2,
-  Gamepad2,
   Network,
+  Sparkles,
   Video,
+  Volume2,
 } from "lucide-react";
 import {
-  BloomLearnPhone,
   AngelTalkPhone,
-  BloomFocusPhone,
+  BloomLearnPhone,
   NexiaBridgePhone,
 } from "./Mockups";
 import { cx } from "./ui";
@@ -43,14 +41,6 @@ const heroApps: AppItem[] = [
     accent: "#18a57b",
   },
   {
-    slug: "bloom-focus",
-    name: "Bloom Focus",
-    category: "Attention Training",
-    highlight: "15 Adaptive Focus Games & Tranquil Breathing Exercises",
-    icon: Gamepad2,
-    accent: "#f0784a",
-  },
-  {
     slug: "nexia-bridge",
     name: "Nexia Bridge",
     category: "Unified Care Platform",
@@ -62,67 +52,190 @@ const heroApps: AppItem[] = [
 
 export function HeroDeviceShowcase() {
   const [active, setActive] = useState(0);
+  const [pulseKey, setPulseKey] = useState(0);
+  const sunRef = useRef<HTMLDivElement | null>(null);
+  const phonesRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0;
+    let target = 0;
+    let raf = 0;
+
+    const applyTransforms = (p: number) => {
+      const sunY = 40 - p * 10; // 40% -> 30%, the sun stops rising here: at rest the sun reaches up behind the headline, then climbs on scroll
+      const sunScale = 0.94 + p * 0.16; // 0.94 -> 1.10
+      const phonesY = -p * 18; // 0px -> -18px
+      if (sunRef.current) {
+        sunRef.current.style.transform = `translateX(-50%) translateY(${sunY}%) scale(${sunScale})`;
+      }
+      if (phonesRef.current) {
+        phonesRef.current.style.transform = `translateY(${phonesY}px)`;
+      }
+    };
+
+    const tick = () => {
+      current += (target - current) * 0.16;
+      if (Math.abs(target - current) < 0.001) {
+        current = target;
+        applyTransforms(current);
+        raf = 0;
+        return;
+      }
+      applyTransforms(current);
+      raf = window.requestAnimationFrame(tick);
+    };
+
+    const syncTarget = () => {
+      if (prefersReduced || document.documentElement.dataset.calm === "true") {
+        target = 0;
+        current = 0;
+        applyTransforms(0);
+        if (raf) {
+          window.cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        return;
+      }
+      target = Math.min(1, Math.max(0, window.scrollY / 480));
+      if (!raf) raf = window.requestAnimationFrame(tick);
+    };
+
+    syncTarget();
+    window.addEventListener("scroll", syncTarget, { passive: true });
+    window.addEventListener("hb-calm-toggle", syncTarget);
+    return () => {
+      window.removeEventListener("scroll", syncTarget);
+      window.removeEventListener("hb-calm-toggle", syncTarget);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Gentle auto-rotation: pauses on hover/focus, when the tab is hidden, and for reduced-motion / calm mode.
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || prefersReduced) return;
+    const id = window.setInterval(() => {
+      if (document.hidden || document.documentElement.dataset.calm === "true") return;
+      setActive((a) => (a + 1) % heroApps.length);
+      setPulseKey((k) => k + 1);
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [paused, active]);
+
+  const selectApp = (idx: number) => {
+    setActive(idx);
+    setPulseKey((k) => k + 1);
+  };
 
   const activeApp = heroApps[active];
   const ActiveIcon = activeApp.icon;
 
   return (
-    <div className="relative mx-auto w-full max-w-[640px] xl:max-w-[700px]">
-      {/* 3D Carousel Stage */}
-      <div className="relative isolate flex min-h-[472px] sm:min-h-[580px] items-center justify-center px-2 py-6">
+    <div
+      className="relative mx-auto w-full max-w-[1440px]"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      {/* Wide 3D Phones Stage with True Semi-Circle Rising Sun */}
+      <div className="relative isolate mx-auto flex h-[470px] w-full items-start justify-center pt-0 sm:h-[600px] sm:pt-1 md:h-[690px] [clip-path:inset(-400px_-50vw_0_-50vw)]">
+        {/* Scroll-animated semi-circle rising sun (lerp-smoothed via ref for 0 hydration mismatch) */}
+        <div aria-hidden="true" className="sun-rise pointer-events-none absolute inset-0 -z-10">
+        <div
+          ref={sunRef}
+          aria-hidden="true"
+          style={{
+            transform: "translateX(-50%) translateY(40%) scale(0.94)",
+          }}
+          className="pointer-events-none absolute bottom-0 left-1/2 -z-10 aspect-square w-[130%] max-w-[2000px] rounded-full border-2 border-[#fff3a8]/85 bg-linear-to-b from-[#ffe45e]/92 via-[#ff9e64]/82 to-[#ff6b4a]/65 will-change-transform"
+        >
+          {/* Subtle inner sunlit halo ring */}
+          <div className="absolute inset-4 rounded-full border border-white/35 bg-radial from-[#fff9c4]/30 via-transparent to-transparent" />
+        </div>
+        </div>
 
-        {/* Carousel Phones Track */}
-        <div className="relative flex h-[422px] w-full sm:h-[514px] items-center justify-center">
+        {/* 3D Fanned Mobiles Track with smooth counter-parallax */}
+        <div
+          ref={phonesRef}
+          style={{ transform: "translateY(0px)" }}
+          className="relative flex h-full w-full items-start justify-center will-change-transform [perspective:1600px]"
+        >
           {heroApps.map((item, idx) => {
             const count = heroApps.length;
-            // Calculate relative offset (-1: left, 0: center, 1: right, others: background)
             let diff = (idx - active) % count;
             if (diff > count / 2) diff -= count;
             if (diff < -count / 2) diff += count;
 
             const isCenter = diff === 0;
-            const isLeft = diff === -1 || (diff === count - 1 && count > 2);
-            const isRight = diff === 1 || (diff === -(count - 1) && count > 2);
+            const isLeft = diff === -1;
+            const isRight = diff === 1;
 
-            let styleClass = "opacity-0 pointer-events-none scale-[0.6] z-0";
-
+            let positionClass = "";
             if (isCenter) {
-              styleClass = "z-30 origin-top scale-[0.82] opacity-100 sm:scale-100";
+              positionClass =
+                "z-30 translate-x-0 -translate-y-1 rotate-0 rotate-y-0 scale-[0.9] opacity-100 sm:scale-[1.1] md:scale-[1.22]";
             } else if (isLeft) {
-              styleClass = "-translate-x-[79px] min-[380px]:-translate-x-[103px] sm:-translate-x-[135px] 2xl:-translate-x-[165px] origin-top translate-y-9 scale-[0.66] sm:origin-center sm:translate-y-0 sm:scale-[0.83] -rotate-[7deg] z-10 opacity-70 hover:opacity-100 sm:opacity-75 sm:hover:scale-[0.85] cursor-pointer";
+              positionClass =
+                "z-20 -translate-x-[115px] translate-y-6 -rotate-[3deg] rotate-y-[24deg] scale-[0.68] sm:-translate-x-[235px] sm:translate-y-8 sm:scale-[0.94] md:-translate-x-[380px] lg:-translate-x-[450px] md:scale-[1.04] cursor-pointer";
             } else if (isRight) {
-              styleClass = "translate-x-[79px] min-[380px]:translate-x-[103px] sm:translate-x-[135px] 2xl:translate-x-[165px] origin-top translate-y-9 scale-[0.66] sm:origin-center sm:translate-y-0 sm:scale-[0.83] rotate-[7deg] z-10 opacity-70 hover:opacity-100 sm:opacity-75 sm:hover:scale-[0.85] cursor-pointer";
+              positionClass =
+                "z-20 translate-x-[115px] translate-y-6 rotate-[3deg] -rotate-y-[24deg] scale-[0.68] sm:translate-x-[235px] sm:translate-y-8 sm:scale-[0.94] md:translate-x-[380px] lg:translate-x-[450px] md:scale-[1.04] cursor-pointer";
             }
 
             return (
               <div
                 key={item.slug}
-                onClick={() => !isCenter && setActive(idx)}
+                onClick={() => !isCenter && selectApp(idx)}
+                style={{ "--k": idx } as React.CSSProperties}
                 className={cx(
-                  "absolute top-0 transition-all duration-500 ease-out select-none",
-                  styleClass
+                  "phone-in group/side absolute top-0 origin-top transition-[translate,rotate,scale,transform,opacity,filter] duration-[900ms] ease-[cubic-bezier(0.32,0.72,0,1)] select-none will-change-transform calm:transition-none",
+                  positionClass
                 )}
-                inert={!isCenter && !isLeft && !isRight}
                 role={isCenter ? "region" : "button"}
-                tabIndex={isLeft || isRight ? 0 : undefined}
+                tabIndex={!isCenter ? 0 : undefined}
                 onKeyDown={(event) => {
                   if (event.target === event.currentTarget && !isCenter && (event.key === "Enter" || event.key === " ")) {
                     event.preventDefault();
-                    setActive(idx);
+                    selectApp(idx);
                   }
                 }}
                 aria-label={isCenter ? `Active interactive demo: ${item.name}` : `Switch to ${item.name}`}
                 title={!isCenter ? `Click to view ${item.name}` : undefined}
               >
-                {/* Visual click affordance on side cards */}
-                {!isCenter && (
-                  <div className="absolute inset-0 z-40 rounded-[44px] bg-black/5 hover:bg-transparent transition" />
+                {/* Luminous activation halo when phone becomes active */}
+                {isCenter && (
+                  <div
+                    key={`halo-${pulseKey}`}
+                    aria-hidden="true"
+                    style={{
+                      boxShadow: `0 24px 64px -12px ${item.accent}66, 0 0 0 4px ${item.accent}25`,
+                    }}
+                    className="pointer-events-none absolute -inset-1 -z-10 rounded-[54px] motion-safe:animate-fade-up calm:animate-none"
+                  />
                 )}
 
-                <div inert={!isCenter}>
+                {/* Click overlay on side/back phones */}
+                {!isCenter && (
+                  <div className="group/card absolute inset-0 z-40 flex items-start justify-center rounded-[50px] bg-slate-900/5 pt-6 transition duration-300 hover:bg-transparent">
+                    <span className="rounded-full bg-white/95 px-3 py-1 text-[11px] font-extrabold text-[#1b3b3f] opacity-0 shadow-soft transition duration-200 group-hover/card:opacity-100">
+                      Click to open
+                    </span>
+                  </div>
+                )}
+
+                <div
+                  className={cx(
+                    "transition-[filter] duration-500 ease-out calm:transition-none",
+                    isCenter && "motion-safe:animate-pop-center calm:animate-none",
+                    !isCenter && "[filter:brightness(0.96)] group-hover/side:[filter:none]"
+                  )}
+                  inert={!isCenter}
+                >
                   {item.slug === "bloomlearn" && <BloomLearnPhone />}
                   {item.slug === "angel-talk" && <AngelTalkPhone showLanguageSwitch />}
-                  {item.slug === "bloom-focus" && <BloomFocusPhone showStart={false} />}
                   {item.slug === "nexia-bridge" && <NexiaBridgePhone />}
                 </div>
               </div>
@@ -131,13 +244,12 @@ export function HeroDeviceShowcase() {
         </div>
       </div>
 
-      {/* Switcher Controls & Info Bar (Cleanly placed below stage so zero screen overlap occurs) */}
-      <div className="mt-4 flex flex-col items-center gap-3">
-        {/* App Switcher Tabs */}
+      {/* App Switcher Pills & Dynamic Highlight */}
+      <div className="relative z-40 mt-4 flex flex-col items-center gap-2.5 px-2">
         <div
           role="tablist"
           aria-label="Select hero app"
-          className="flex w-full flex-wrap items-center justify-center gap-1 border-b border-line pb-2 sm:gap-2"
+          className="flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-line bg-surface/95 p-1.5 shadow-soft backdrop-blur-md sm:gap-1.5"
         >
           {heroApps.map((item, idx) => {
             const isSelected = active === idx;
@@ -146,24 +258,27 @@ export function HeroDeviceShowcase() {
                 key={item.slug}
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => setActive(idx)}
+                onClick={() => selectApp(idx)}
+                style={isSelected ? { backgroundColor: item.accent } : undefined}
                 className={cx(
-                  "inline-flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold transition cursor-pointer sm:px-3.5",
+                  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold transition-all duration-300 sm:min-h-10 sm:px-3.5 sm:text-sm",
                   isSelected
-                    ? "bg-ink text-bg"
-                    : "text-ink-soft hover:bg-accent-soft hover:text-ink"
+                    ? "text-white shadow-sm"
+                    : "text-ink-soft hover:bg-bg-alt hover:text-ink"
                 )}
               >
+                {isSelected && <Sparkles size={13} aria-hidden="true" />}
                 <span>{item.name}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Dynamic App Feature Highlight Pill */}
-        <div className="flex items-start gap-2 px-2 text-sm font-medium text-ink-soft">
-          <ActiveIcon size={14} className="mt-1 shrink-0 text-accent" aria-hidden="true" />
-          <span aria-live="polite"><strong className="text-ink">{activeApp.name}</strong> ? {activeApp.highlight}</span>
+        <div className="inline-flex items-center gap-2 text-center text-xs font-semibold text-ink-soft sm:text-sm">
+          <ActiveIcon size={14} style={{ color: activeApp.accent }} className="shrink-0" aria-hidden="true" />
+          <span aria-live="polite">
+            <strong className="text-ink">{activeApp.name}</strong> — {activeApp.highlight}
+          </span>
         </div>
       </div>
     </div>

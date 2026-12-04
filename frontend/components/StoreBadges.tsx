@@ -2,6 +2,8 @@ import { Check } from "lucide-react";
 import type { AppInfo } from "@/lib/apps";
 import { storesFor, type Store } from "@/lib/downloads";
 import { cx } from "./ui";
+import { Reveal } from "./Reveal";
+import { AppMark } from "./AppMark";
 
 function AppleGlyph() {
   return (
@@ -49,8 +51,8 @@ export function StoreBadges({ app, className, dark }: { app: AppInfo; className?
         );
         const cls = cx(
           "relative inline-flex min-h-[54px] items-center gap-2.5 rounded-2xl border px-4 py-2 no-underline transition duration-300",
-          dark ? "border-white/15 bg-white/[0.06] text-white" : "border-transparent bg-[#12142b] text-white",
-          href ? "hover:-translate-y-0.5 hover:shadow-lift" : "cursor-default"
+          dark ? "border-2 border-[#10201f] bg-[#10201f] text-white shadow-[4px_4px_0_rgba(16,32,31,0.35)]" : "border-transparent bg-[#12142b] text-white",
+          href ? "hover:-translate-y-1 hover:-rotate-1 hover:shadow-[6px_7px_0_rgba(16,32,31,0.35)]" : "cursor-default"
         );
         return href ? (
           <a key={store} href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${small} ${big}: ${app.name}`}>
@@ -68,33 +70,54 @@ export function StoreBadges({ app, className, dark }: { app: AppInfo; className?
 
 /** Full download block for an app page: store badges plus the benefits you get. */
 export function DownloadPanel({ app }: { app: AppInfo }) {
+  const tints = ["#fde1f8", "#b3fbff", "#fdeeb4", "#e4deff", "#ffdcc7"];
   return (
-    <div className="relative isolate grid gap-10 overflow-hidden rounded-[40px] bg-night p-7 text-white sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:p-16">
-      <div aria-hidden="true" className="absolute -top-32 -left-20 -z-10 size-[480px] rounded-full bg-accent/40 blur-[120px]" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-grain opacity-[0.08]" />
-      <div>
-        <div className="mb-5 text-[0.74rem] font-semibold tracking-[0.2em] text-white/60 uppercase">Download</div>
-        <h2 className="mb-5 text-[clamp(2rem,4vw,3.3rem)] leading-[1.04] tracking-[-0.03em]">
-          Get <span className="italic">{app.name}</span>
+    <div className="relative isolate grid gap-10 overflow-hidden rounded-[40px] border-2 border-[#10201f] bg-[#fdeeb4] p-7 text-[#10201f] shadow-[8px_8px_0_#10201f] sm:p-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:p-14">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(circle,rgba(16,32,31,0.09)_1.4px,transparent_1.6px)] [background-size:20px_20px]" />
+      <div aria-hidden="true" className="absolute -top-24 -left-16 -z-10 size-[380px] rounded-full bg-[#7dffd0]/60 blur-[90px]" />
+      {/* floating stickers */}
+      <svg aria-hidden="true" viewBox="0 0 60 60" className="pointer-events-none absolute top-6 right-8 size-14 motion-safe:animate-sway">
+        <path d="M30 5l7 16 17 2-13 11 4 17-15-9-15 9 4-17L6 23l17-2z" fill="#ffe45e" stroke="#10201f" strokeWidth="3" strokeLinejoin="round" />
+      </svg>
+      <svg aria-hidden="true" viewBox="0 0 60 60" className="pointer-events-none absolute right-[38%] bottom-5 hidden size-10 motion-safe:animate-sway [animation-delay:-1.5s] lg:block">
+        <path d="M30 52C8 36 6 20 16 13c7-4 13 0 14 6 1-6 7-10 14-6 10 7 8 23-14 39z" fill="#fd9ac9" stroke="#10201f" strokeWidth="3" strokeLinejoin="round" />
+      </svg>
+
+      <div className="relative">
+        <span className="mb-5 inline-block rounded-full border-2 border-[#10201f] bg-white px-3.5 py-1 text-xs font-extrabold tracking-[0.18em] uppercase">
+          08 — Download
+        </span>
+        <div className="mb-5 flex items-center gap-4">
+          <span className="motion-safe:animate-sway"><AppMark app={app} size="lg" /></span>
+        </div>
+        <h2 className="mb-5 text-[clamp(2rem,4vw,3.3rem)] leading-[1.04] tracking-[0.01em]">
+          Get <span className="rounded-xl bg-[#ff6b4a] px-3 text-white">{app.name}</span>
         </h2>
-        <p className="mb-8 max-w-[480px] text-white/65">
-          Available for {app.platforms.join(", ").replace(/, ([^,]*)$/, " and $1")}, in {app.languages.length > 1 ? "English and Arabic" : app.languages[0]}. {" "}
+        <p className="mb-8 max-w-[480px] font-medium text-[#1b3b3f]">
+          Available for {app.platforms.join(", ").replace(/, ([^,]*)$/, " and $1")}, in {app.languages.length > 1 ? "English and Arabic" : app.languages[0]}.{" "}
           {storesFor(app).some((s) => s.href) ? "Download it today." : "Store links are on their way. Contact us for early access."}
         </p>
         <StoreBadges app={app} dark />
       </div>
-      <div>
-        <div className="mb-5 text-[0.74rem] font-semibold tracking-[0.2em] text-white/60 uppercase">What you get</div>
-        <ul className="grid gap-4">
-          {app.why.map((w) => (
-            <li key={w.title} className="flex gap-3.5">
-              <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-white">
-                <Check size={14} strokeWidth={2.6} />
-              </span>
-              <span>
-                <span className="block font-semibold">{w.title}</span>
-                <span className="text-[0.93rem] text-white/60">{w.text}</span>
-              </span>
+      <div className="relative">
+        <div className="mb-4 text-xs font-extrabold tracking-[0.18em] uppercase">What you get</div>
+        <ul className="grid gap-3">
+          {app.why.map((w, i) => (
+            <li key={w.title}>
+              <Reveal delay={i * 90}>
+                <div
+                  style={{ backgroundColor: tints[i % tints.length] }}
+                  className="flex gap-3.5 rounded-2xl border-2 border-[#10201f] p-4 shadow-[3px_3px_0_#10201f] transition duration-300 hover:-translate-y-0.5 hover:translate-x-1 hover:shadow-[5px_5px_0_#10201f]"
+                >
+                  <span aria-hidden="true" className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-white">
+                    <Check size={14} strokeWidth={3.2} />
+                  </span>
+                  <span>
+                    <span className="block font-display text-lg leading-tight">{w.title}</span>
+                    <span className="text-[0.93rem] font-medium text-[#1b3b3f]">{w.text}</span>
+                  </span>
+                </div>
+              </Reveal>
             </li>
           ))}
         </ul>

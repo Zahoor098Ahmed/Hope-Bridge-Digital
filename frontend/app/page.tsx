@@ -1,6 +1,14 @@
+import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  BookOpen,
+  Building2,
+  Globe,
+  GraduationCap,
+  Heart,
+  Layers,
   Compass,
   HandHeart,
   Handshake,
@@ -22,15 +30,14 @@ import {
 import { apps, accent } from "@/lib/apps";
 import { site } from "@/lib/site";
 import { HeroDeviceShowcase } from "@/components/HeroDeviceShowcase";
+import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { AppMark } from "@/components/AppMark";
 import { FunCard, toneAt } from "@/components/FunCard";
 import { AppShowcase } from "@/components/AppShowcase";
-import { CalmButton } from "@/components/CalmButton";
-import { ContactForm } from "@/components/ContactForm";
 import { Reveal } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
+import { WhyUsBento } from "@/components/WhyUsBento";
 import {
-  Badge,
   ButtonLink,
   Container,
   Kicker,
@@ -43,12 +50,41 @@ import {
   leadClass,
 } from "@/components/ui";
 
+// Below-the-fold sections load as separate chunks, so the first screen ships and hydrates less JavaScript.
+const PromiseShowcase = dynamic(() => import("@/components/PromiseShowcase").then((m) => m.PromiseShowcase));
+const ContactEnvelope = dynamic(() => import("@/components/ContactEnvelope").then((m) => m.ContactEnvelope));
+const ContactDecorations = dynamic(() => import("@/components/ContactDecorations").then((m) => m.ContactDecorations));
+const WhoAccordion = dynamic(() => import("@/components/WhoAccordion").then((m) => m.WhoAccordion));
+const JourneyPath = dynamic(() => import("@/components/JourneyPath").then((m) => m.JourneyPath));
+const Approach = dynamic(() => import("@/components/Approach").then((m) => m.Approach));
+const Shop = dynamic(() => import("@/components/Shop").then((m) => m.Shop));
+const StartWhere = dynamic(() => import("@/components/StartWhere").then((m) => m.StartWhere));
+
+const tickerItems = [
+  { label: "English", icon: Globe, tint: "#4f7bff" },
+  { label: "\u0627\u0644\u0639\u0631\u0628\u064a\u0629", icon: Languages, tint: "#18a57b" },
+  { label: "Parents", icon: Users, tint: "#ff6b4a" },
+  { label: "Teachers", icon: GraduationCap, tint: "#7a5af5" },
+  { label: "Therapists", icon: Stethoscope, tint: "#18a57b" },
+  { label: "Schools", icon: School, tint: "#f0a400" },
+  { label: "Clinics", icon: Building2, tint: "#4f7bff" },
+  { label: "Families", icon: Heart, tint: "#ff6b4a" },
+];
+
+const statStyles = [
+  { icon: Layers, tint: "#ff6b4a" },
+  { icon: Languages, tint: "#18a57b" },
+  { icon: Globe, tint: "#f0a400" },
+  { icon: BookOpen, tint: "#7a5af5" },
+  { icon: ShieldCheck, tint: "#2f9bff" },
+];
+
 const stats: [string, string][] = [
-  ["4", "apps, one gentle journey"],
+  ["7", "apps, one gentle journey"],
   ["2", "languages: English & Arabic"],
-  ["14.8k", "picture symbols"],
-  ["15", "adaptive focus games"],
-  ["40", "heroes in 8 worlds"],
+  ["8", "online platform portals"],
+  ["13+", "illustrated books & chapters"],
+  ["100%", "sensory-friendly & ad-free"],
 ];
 
 const principles = [
@@ -85,6 +121,13 @@ const guide = [
   { q: "Our therapy team or centre needs one shared record for each child", a: "Eight role-based portals for parents, therapists, teachers, supervisors and admins.", slug: "nexia-bridge" },
 ];
 
+const startLabels: Record<string, string> = {
+  "angel-talk": "Speech is delayed or non-verbal",
+  bloomlearn: "Learning words, science & math",
+  "bloom-focus": "Working on attention & focus",
+  "nexia-bridge": "A team needs one shared record",
+};
+
 const journey = [
   { slug: "angel-talk", verb: "Communicate", text: "Say what they need, feel and think." },
   { slug: "bloomlearn", verb: "Understand", text: "Learn each school chapter through calm video lessons." },
@@ -99,313 +142,316 @@ const promise: [string, string][] = [
   ["Always improving", "Tell us what your child needs. Your feedback shapes what we build next."],
 ];
 
+
+/** Headline split into letters so each one can flip and bounce in. Words stay whole so they never break mid-word. */
+const HEADLINE = ["A", "bridge", "to", "every", "child\u2019s", "voice."];
+function HeadlineWords() {
+  let n = 0;
+  return (
+    <span aria-hidden="true">
+      {HEADLINE.map((w, wi) => {
+        const key = w === "every";
+        const word = (
+          <span key={w} className={cx("hl-word inline-block whitespace-nowrap", key && "hl-key relative")}>
+            {[...w].map((c, ci) => (
+              <span key={ci} className={cx("hl", key && "text-[#ffe11d]")} style={{ "--n": n++ } as React.CSSProperties}>{c}</span>
+            ))}
+            {key && (
+              <>
+                <span className="hl-line squiggle" />
+                <i className="spark s1" /><i className="spark s2" /><i className="spark s3" /><i className="spark s4" />
+              </>
+            )}
+          </span>
+        );
+        return <span key={w}>{word}{wi < HEADLINE.length - 1 ? " " : ""}</span>;
+      })}
+    </span>
+  );
+}
+
 export default function Home() {
   const byslug = Object.fromEntries(apps.map((a) => [a.slug, a]));
 
   return (
     <>
-      {/* ───────────── Hero ───────────── */}
-      <section className="relative isolate overflow-hidden pt-32 pb-16 sm:pt-36 xl:pt-40 xl:pb-24">
-        {/* atmosphere */}
-        <div aria-hidden="true" className="absolute inset-0 -z-10">
-          <div className="absolute -top-40 -right-40 size-[640px] rounded-full bg-lavender blur-[110px] calm:opacity-50" />
-          <div className="absolute top-1/3 -left-48 size-[520px] rounded-full bg-mint/80 blur-[110px] calm:opacity-50" />
-          <div className="absolute right-1/4 bottom-0 size-[420px] rounded-full bg-peach/80 blur-[110px] calm:opacity-50" />
-          <div className="absolute inset-0 bg-grain opacity-[0.18] mix-blend-multiply" />
+      {/* ───────────── Hero (Centered layout + phones bridging hero & content) ───────────── */}
+      <section className="relative isolate overflow-hidden bg-bg pt-24 pb-10 sm:pt-28 lg:pt-28">
+        {/* Top sky & clouds backdrop covering hero copy, CTAs, and top half of the phones */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[74%] sm:h-[76%]">
+          <Image
+            src="/hero-sky-bg.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            quality={70}
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-linear-to-b from-[#0b7ec4]/35 via-[#0b7ec4]/15 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-bg to-transparent" />
         </div>
 
-        <Container className="grid items-center gap-10 xl:grid-cols-[1.08fr_1fr] xl:gap-12">
-          <div className="max-w-[720px] animate-fade-up">
-            <Badge className="mb-7">Apps for autistic children & their families</Badge>
-            <h1 className={h1Class}>
-              A bridge to <span className={emClass}>every</span> child&apos;s voice.
+        <Container>
+          {/* Centered Hero Copy — height tied to the viewport so the phones always peek in ~half at the fold */}
+          <div className="flex min-h-[calc(100svh-440px)] flex-col justify-center sm:min-h-[calc(100svh-460px)]">
+          <div className="relative z-10 mx-auto max-w-[780px] text-center">
+            <h1 aria-label="A bridge to every child's voice." className={cx(h1Class, "hl-h1", "mx-auto text-white drop-shadow-[0_2px_16px_rgb(10_55_95/0.35)]")}>
+              <HeadlineWords />
             </h1>
-            <p className={cx(leadClass, "mt-7 max-w-[600px]")}>
+            <p className={cx(leadClass, "hi hi-lead mx-auto mt-5 max-w-[620px] text-white drop-shadow-[0_2px_12px_rgb(10_45_80/0.45)]")}>
               Hope Bridge Digital makes gentle, family-first apps that help autistic children and children with speech, language
-              and attention needs <strong className="font-semibold text-ink">communicate, understand and focus</strong>, at home,
+              and attention needs <strong className="font-extrabold text-white">communicate, understand and focus</strong>, at home,
               at school and in therapy.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="#apps">Explore our apps</ButtonLink>
-              <ButtonLink href="/apps/angel-talk#try" variant="ghost">
+            <div className="hi hi-cta mt-8 flex flex-wrap items-center justify-center gap-3">
+              <ButtonLink href="#apps" variant="white">
+                Explore our apps
+              </ButtonLink>
+              <ButtonLink href="/apps/angel-talk#try" variant="primary">
                 <Volume2 size={17} aria-hidden="true" /> Hear a live demo
               </ButtonLink>
             </div>
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-ink-soft">
-              {[
-                [Leaf, "Sensory-friendly"],
-                [Languages, "English · العربية"],
-                [ShieldCheck, "Private by design"],
-              ].map(([I, t]) => {
-                const Ico = I as typeof Leaf;
-                return (
-                  <li key={t as string} className="flex items-center gap-2">
-                    <Ico size={17} className="text-brand" aria-hidden="true" /> {t as string}
-                  </li>
-                );
-              })}
-            </ul>
+          </div>
           </div>
 
-          {/* Interactive 3D Device Showcase */}
-          <HeroDeviceShowcase />
+          {/* Interactive 3D Device Showcase bridging the sky hero and lower section */}
+          <div className="mt-2 sm:mt-4">
+            <HeroDeviceShowcase />
+          </div>
         </Container>
       </section>
 
-      <div className="relative overflow-hidden border-y border-line bg-surface/60 py-5 sm:py-6">
-        <div className="flex motion-safe:w-max motion-safe:animate-marquee calm:w-full calm:animate-none">
+      {/* ───────────── Marquee Ticker ───────────── */}
+      <div className="group/ticker relative z-20 overflow-hidden border-y border-line bg-surface/70 py-4 backdrop-blur-sm sm:py-5">
+        <div
+          className={cx(
+            "flex motion-safe:w-max motion-safe:animate-marquee motion-safe:[animation-duration:46s] motion-safe:group-hover/ticker:[animation-play-state:paused] calm:w-full calm:animate-none",
+            "[mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]"
+          )}
+        >
           {[false, true].map((duplicate) => (
             <ul
               key={String(duplicate)}
               aria-label={duplicate ? undefined : "Languages and people we serve"}
               aria-hidden={duplicate || undefined}
               className={cx(
-                "flex w-full flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 motion-safe:min-w-[100vw] motion-safe:flex-nowrap motion-safe:justify-around motion-safe:gap-12 motion-safe:pl-0 motion-safe:pr-12 calm:min-w-0 calm:px-4 calm:flex-wrap calm:justify-center",
+                "flex shrink-0 items-center gap-3 pr-3 sm:gap-4 sm:pr-4 calm:w-full calm:flex-wrap calm:justify-center calm:pr-0",
                 duplicate && "motion-reduce:hidden calm:hidden"
               )}
             >
-              {["English", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629", "Parents", "Teachers", "Therapists", "Schools", "Clinics", "Families"].map((label, index) => (
-                <li key={label} className="flex shrink-0 items-center gap-5 whitespace-nowrap font-display text-2xl text-ink-soft italic motion-safe:gap-12 calm:gap-5">
+              {tickerItems.map(({ label, icon: Icon, tint }, index) => (
+                <li
+                  key={label}
+                  style={{ backgroundColor: `color-mix(in srgb, ${tint} 16%, white)` }}
+                  className="flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full py-2 pr-5 pl-2 font-display text-[1.15rem] text-ink ring-1 ring-black/5 transition duration-300 hover:-translate-y-0.5 sm:text-[1.3rem]"
+                >
+                  <span style={{ backgroundColor: tint }} className="grid size-8 place-items-center rounded-full text-white">
+                    <Icon size={16} aria-hidden="true" />
+                  </span>
                   <span lang={index === 1 ? "ar" : undefined} dir={index === 1 ? "rtl" : undefined}>{label}</span>
-                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold" />
                 </li>
               ))}
             </ul>
           ))}
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-linear-to-r from-bg to-transparent motion-reduce:hidden calm:hidden sm:w-24" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l from-bg to-transparent motion-reduce:hidden calm:hidden sm:w-24" />
       </div>
 
       {/* ───────────── Numbers ───────────── */}
-      <Container className="py-16 md:py-20">
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-line">
-          {stats.map(([n, l], i) => (
-            <Reveal key={l} delay={i * 80} className="px-2 text-center last:col-span-2 sm:last:col-span-1 lg:px-6">
-              <dt className="sr-only">{l}</dt>
-              <dd className="font-display text-[clamp(2.65rem,5vw,4.2rem)] leading-none tabular-nums font-medium tracking-[-0.04em]">{n}</dd>
-              <dd className="mt-3 text-sm font-medium text-muted">{l}</dd>
-            </Reveal>
-          ))}
+      <div className="w-full px-3 py-14 sm:px-8 md:py-20 lg:px-[80px]">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+          {stats.map(([n, l], i) => {
+            const { icon: Icon, tint } = statStyles[i % statStyles.length];
+            return (
+              <Reveal
+                key={l}
+                delay={i * 70}
+                className="group relative flex min-h-[210px] flex-col items-center justify-center overflow-hidden rounded-[2rem] p-5 text-center transition duration-500 hover:-translate-y-1 hover:shadow-lift last:col-span-2 sm:p-6 sm:last:col-span-1"
+                style={{ backgroundColor: `color-mix(in srgb, ${tint} 13%, white)` }}
+              >
+                <span aria-hidden="true" style={{ backgroundColor: `color-mix(in srgb, ${tint} 22%, transparent)` }} className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-full blur-2xl" />
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: tint }}
+                  className="relative mb-4 grid size-12 place-items-center rounded-2xl text-white shadow-soft transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
+                >
+                  <Icon size={22} />
+                </span>
+                <dt className="sr-only">{l}</dt>
+                <dd className="relative font-display text-[clamp(2.4rem,3.9vw,3.4rem)] leading-none tabular-nums text-ink">
+                  <AnimatedCounter value={n} />
+                </dd>
+                <dd className="relative mt-3 max-w-[18ch] text-[0.95rem] leading-snug font-bold text-ink-soft">{l}</dd>
+                <span aria-hidden="true" style={{ backgroundColor: tint }} className="absolute inset-x-8 bottom-0 h-1.5 rounded-t-full opacity-70 transition-all duration-500 group-hover:inset-x-4 group-hover:opacity-100" />
+              </Reveal>
+            );
+          })}
         </dl>
-      </Container>
+      </div>
 
       {/* ───────────── Apps ───────────── */}
       <Section id="apps" tone="alt">
         <Container>
-          <SectionHead kicker="Our apps" title={<>Four apps. <span className={emClass}>One gentle</span> journey.</>}>
+          <SectionHead size="xl" index="01" kicker="Our apps" title={<>Four apps. <span className={emClass}>One gentle</span> journey.</>}>
             Each app solves a different everyday challenge, and all of them share the same calm, child-first design.
           </SectionHead>
-          <Reveal>
-            <AppShowcase apps={apps} />
-          </Reveal>
+          <AppShowcase apps={apps} />
+        </Container>
+      </Section>
+
+      {/* ───────────── Shop ───────────── */}
+      <Section id="shop">
+        <Container className="-mt-6 md:-mt-10">
+          <SectionHead size="xl" index="02" kicker="Books &amp; printables" title={<>Tools for <span className={emClass}>token economy</span> and calm routines</>}>
+            eBooks and printable packs made by our team, also sold on Etsy, Gumroad and Teachers Pay Teachers. Add them to your cart and
+            check out with the store you prefer.
+          </SectionHead>
+          <Shop limit={4} />
         </Container>
       </Section>
 
       {/* ───────────── Benefits ───────────── */}
       <Section id="benefits">
         <Container>
-          <SectionHead kicker="Why choose us" title={<>What you get with <span className={emClass}>Hope Bridge</span></>}>
-            Every app is built around the same promises, so whichever one you choose, your child gets the same care.
-          </SectionHead>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map(({ icon: Artwork, title, text }, i) => (
-              <Reveal key={title} delay={(i % 4) * 70} className="h-full">
-                <FunCard layout="panel" tone={toneAt(i)} icon={<Artwork size={22} strokeWidth={1.75} />} title={title}>
-                  <p>{text}</p>
-                </FunCard>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal className="mt-10 flex flex-wrap justify-center gap-3">
+          <Reveal className="mx-auto mb-8 text-center md:mb-10">
+            <Kicker index="03">Why choose us</Kicker>
+            <h2 className={cx(h2Class, "md:whitespace-nowrap")}>
+              What you get with <span className={emClass}>Hope Bridge</span>
+            </h2>
+            <p className={cx(leadClass, "mx-auto mt-5 max-w-[760px] text-balance")}>
+              Every app is built around the same promises, so whichever one you choose, your child gets the same care.
+            </p>
+          </Reveal>
+          <Reveal className="mb-12 flex flex-wrap justify-center gap-3 md:mb-14">
             <ButtonLink href="#apps">Choose your app</ButtonLink>
             <ButtonLink href="#contact" variant="ghost">
               Ask for early access
             </ButtonLink>
           </Reveal>
         </Container>
+        {/* Full-bleed grid: an 80px gap on desktop (smaller on tablet and phone) to the screen edges */}
+        <div className="w-full px-3 sm:px-8 lg:px-[80px]">
+          <WhyUsBento />
+        </div>
       </Section>
 
       {/* ───────────── Finder ───────────── */}
-      <Section>
-        <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHead align="left" index="03" kicker="Where to start" title={<>Find the right app <span className={emClass}>for your child</span></>} className="lg:sticky lg:top-32 lg:mb-0 lg:self-start">
-            Start with the need, not the app. Each path below leads to the tool built for it.
-          </SectionHead>
-          <div className="divide-y divide-line border-y border-line">
-            {guide.map((g, i) => {
-              const a = byslug[g.slug];
-              return (
-                <Reveal key={g.slug} delay={i * 80}>
-                  <Link
-                    href={`/apps/${a.slug}`}
-                    style={accent(a.accent)}
-                    className="group grid grid-cols-[1fr_auto] items-center gap-4 py-8 no-underline transition sm:gap-6 sm:py-10"
-                  >
-                    <div>
-                      <div className="mb-3 flex items-center gap-3">
-                        <AppMark app={a} />
-                        <span className="text-lg font-bold text-accent sm:text-xl">{a.name}</span>
-                      </div>
-                      <p className="mb-2 font-display text-[clamp(1.4rem,2.4vw,1.9rem)] leading-snug tracking-[-0.02em] transition group-hover:text-accent">
-                        {g.q}
-                      </p>
-                      <p className="text-ink-soft">{g.a}</p>
-                    </div>
-                    <span className="grid size-11 place-items-center rounded-full border border-line transition duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:size-14">
-                      <ArrowUpRight size={20} aria-hidden="true" />
-                    </span>
-                  </Link>
-                </Reveal>
-              );
-            })}
-          </div>
+      <Section id="start">
+        <Container>
+          <Reveal className="mx-auto mb-10 max-w-[780px] text-center md:mb-14">
+            <Kicker index="04">Where to start</Kicker>
+            <h2 className={h2Class}>
+              Find the right app <span className={emClass}>for your child</span>
+            </h2>
+            <p className={cx(leadClass, "mx-auto mt-5 max-w-[620px]")}>
+              Start with the need, not the app. Each path leads to the tool built for it.
+            </p>
+          </Reveal>
+          <Reveal>
+            <StartWhere
+              items={guide.map((g) => {
+                const a = byslug[g.slug];
+                return {
+                  slug: a.slug,
+                  name: a.name,
+                  accent: a.accent,
+                  label: startLabels[g.slug],
+                  q: g.q,
+                  a: g.a,
+                  mark: <AppMark app={a} />,
+                };
+              })}
+            />
+          </Reveal>
         </Container>
       </Section>
 
-      {/* ───────────── Manifesto + approach (dark) ───────────── */}
-      <Section id="approach" tone="night" className="overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-32 left-1/4 size-[520px] rounded-full bg-violet/30 blur-[140px]" />
-          <div className="absolute right-0 bottom-0 size-[460px] rounded-full bg-emerald/20 blur-[140px]" />
-          <div className="absolute inset-0 bg-grain opacity-[0.07]" />
-        </div>
-        <Container className="relative">
-          <Reveal className="mb-16 max-w-[980px] md:mb-24">
-            <Kicker index="04" className="text-white/70">
-              Our approach
-            </Kicker>
-            <p className="font-display text-[clamp(2rem,4.6vw,4rem)] leading-[1.06] tracking-[-0.03em] text-balance">
-              We design for the child who notices <span className="text-gold italic">everything</span>
-              <span className="text-white/45"> — the sound, the colour, the change. So every screen asks one question: will this feel safe, clear and kind?</span>
-            </p>
-          </Reveal>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {principles.map(({ icon: Artwork, title, text, span }, i) => (
-              <Reveal key={title} delay={(i % 3) * 80} className={span}>
-                <FunCard layout="night" tone={toneAt(i + 2)} icon={<Artwork size={22} strokeWidth={1.75} />} title={title}>
-                  <p>{text}</p>
-                </FunCard>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="mt-12 flex flex-col items-start justify-between gap-6 rounded-[28px] border border-white/10 bg-white/[0.04] p-6 sm:flex-row sm:items-center sm:p-8">
-            <p className="max-w-[620px] text-white/70">
-              <strong className="font-semibold text-white">Feel it for yourself.</strong> Calm mode switches off all movement on this
-              site and softens colours, the same way our apps respect sensory needs.
-            </p>
-            <CalmButton />
-          </Reveal>
+      {/* ───────────── Manifesto + approach (light mint) ───────────── */}
+      <Section id="approach" tone="alt">
+        <Container>
+          <Approach
+            principles={[
+              ["leaf", 0],
+              ["compass", 1],
+              ["hand", 2],
+              ["languages", 3],
+              ["handshake", 4],
+              ["lock", 5],
+            ].map(([icon, i]) => ({ icon: icon as "leaf", title: principles[i as number].title, text: principles[i as number].text }))}
+          />
         </Container>
       </Section>
 
       {/* ───────────── Journey ───────────── */}
       <Section>
         <Container>
-          <SectionHead kicker="One family of apps" title={<>From first words to <span className={emClass}>focused learning</span></>}>
+          <SectionHead index="06" kicker="One family of apps" title={<>From first words to <span className={emClass}>focused learning</span></>}>
             Explore the tools that fit your child, family or team.
           </SectionHead>
-          <div className="relative grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            <div aria-hidden="true" className="absolute top-14 right-[12%] left-[12%] hidden h-px bg-linear-to-r from-violet via-emerald via-60% to-[#4f46e5] lg:block" />
-            {journey.map((j, i) => {
+          <div className="-mt-6 md:-mt-20 lg:-mt-60">
+          <JourneyPath
+            items={journey.map((j) => {
               const a = byslug[j.slug];
-              return (
-                <Reveal key={j.slug} delay={i * 120}>
-                  <Link href={`/apps/${a.slug}`} style={accent(a.accent)} className="group block text-center no-underline">
-                    <div className="relative mx-auto mb-6 flex w-fit justify-center transition-transform duration-300 group-hover:-translate-y-1">
-                      <AppMark app={a} size="journey" />
-                    </div>
-                    <p className="mb-1 text-sm font-medium text-muted">Step {["one", "two", "three", "four"][i]}</p>
-                    <h3 className="mb-2 font-display text-3xl font-medium sm:text-4xl tracking-[-0.02em]">{j.verb}</h3>
-                    <p className="mx-auto mb-3 max-w-[260px] text-ink-soft">{j.text}</p>
-                    <span className="inline-flex items-center gap-1 text-base font-bold text-accent">
-                      with {a.name}
-                    </span>
-                  </Link>
-                </Reveal>
-              );
+              return { slug: a.slug, name: a.name, accent: a.accent, verb: j.verb, text: j.text, mark: <AppMark app={a} size="lg" /> };
             })}
+          />
           </div>
         </Container>
       </Section>
 
       {/* ───────────── Who ───────────── */}
       <Section id="who" tone="alt">
-        <Container>
-          <SectionHead kicker="Who we serve" title={<>For the child, and <span className={emClass}>everyone</span> who helps them</>} />
-          <div className="grid gap-4 md:grid-cols-2 sm:gap-5">
-            {who.map(({ icon: Artwork, title, text, slugs }, i) => (
-              <Reveal key={title} delay={(i % 2) * 80}>
-                <FunCard layout="panel" tone={toneAt(i + 1)} icon={<Artwork size={22} strokeWidth={1.75} />} title={title}>
-                    <div className="min-w-0">
-                      <p className="mb-5">{text}</p>
-                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                        {slugs.map((s) => (
-                          <Link
-                            key={s}
-                            href={`/apps/${s}`}
-                            style={accent(byslug[s].accent)}
-                            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-bg px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-ink-soft no-underline transition hover:border-accent hover:text-ink"
-                          >
-                            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
-                            {byslug[s].name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                </FunCard>
-              </Reveal>
-            ))}
-          </div>
+        <Container className="-mt-10 md:-mt-16">
+          <SectionHead size="line" index="07" kicker="Who we serve" title={<>For the child, and <span className={emClass}>everyone</span> who helps them</>} />
+          <WhoAccordion
+            items={who.map((w, i) => ({
+              key: (["children", "parents", "teachers", "therapists"] as const)[i],
+              title: w.title,
+              label: ["For children", "For families", "For schools", "For clinics"][i],
+              text: w.text,
+              bg: ["#fde1f8", "#7dffd0", "#fdeeb4", "#b3fbff"][i],
+              chips: w.slugs.map((sl) => ({ slug: sl, name: byslug[sl].name, accent: byslug[sl].accent })),
+            }))}
+          />
         </Container>
       </Section>
 
       {/* ───────────── Promise ───────────── */}
       <Section id="promise">
-        <Container className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
-          <SectionHead align="left" kicker="Our promise" title={<>Honest technology for families <span className={cx(emClass, "inline-block")}>who trust us</span></>} className="mb-0" />
-          <div className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2">
-            {promise.map(([t, d], i) => (
-              <Reveal key={t} delay={i * 70} className="bg-surface p-6 sm:p-7">
-                <h3 className="mb-2 text-lg">{t}</h3>
-                <p className="text-ink-soft">{d}</p>
-              </Reveal>
-            ))}
-          </div>
+        <Container>
+          <SectionHead
+            size="xl"
+            index="08"
+            kicker="Our promise"
+            className="mb-8 md:mb-10"
+            title={
+              <>
+                Honest technology for families <span className={cx(emClass, "inline-block")}>who trust us</span>
+              </>
+            }
+          >
+            Click any bubble or card to explore the standards we hold ourselves to on every screen.
+          </SectionHead>
+          <PromiseShowcase items={promise.map(([title, description]) => ({ title, description }))} />
         </Container>
       </Section>
 
       {/* ───────────── Contact ───────────── */}
-      <Section id="contact" tone="alt">
-        <Container className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-          <Reveal>
-            <Kicker>Contact</Kicker>
-            <h2 className={h2Class}>
-              We&apos;d love to <span className={emClass}>hear from you</span>
-            </h2>
-            <p className={cx(leadClass, "mt-5 mb-10")}>
-              Parents, teachers, therapists and schools: ask a question, request access or book a demo.
-            </p>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/65">
-              <li className="flex items-center gap-3 px-4 py-4 [overflow-wrap:anywhere]">
-                <Mail size={20} className="shrink-0 text-brand" aria-hidden="true" />
-                <a href={`mailto:${site.email}`} className="font-semibold no-underline hover:underline">{site.email}</a>
-              </li>
-              <li className="flex items-center gap-3 px-4 py-4">
-                <School size={20} className="shrink-0 text-brand" aria-hidden="true" />
-                <span>School &amp; clinic demos available</span>
-              </li>
-              <li className="flex items-center gap-3 px-4 py-4">
-                <Handshake size={20} className="shrink-0 text-brand" aria-hidden="true" />
-                <span>Parents, teachers and therapists welcome</span>
-              </li>
-            </ul>
-          </Reveal>
-          <Reveal delay={100}>
-            <ContactForm />
-          </Reveal>
+      <Section id="contact" tone="alt" className="isolate overflow-hidden">
+        <ContactDecorations />
+        <Container>
+          <SectionHead
+            size="xl"
+            index="09"
+            kicker="Contact"
+            className="mb-2 md:mb-4"
+            title={
+              <>
+                We&apos;d love to <span className={emClass}>hear from you</span>
+              </>
+            }
+          />
+          <ContactEnvelope />
         </Container>
       </Section>
     </>
