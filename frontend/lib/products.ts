@@ -1,19 +1,21 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // SHOP CATALOGUE — sample data. Replace titles, prices and the per-platform
-// links below with the real listings from Etsy, Gumroad and Teachers Pay Teachers.
+// links below with the real listings from Etsy, Gumroad, Payhip and Teachers Pay Teachers.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { pronounProducts } from "./pronounBooks";
+import { grammarPronounProducts } from "./grammarPronounBooks";
+import { grammarPrepositionProducts } from "./grammarPrepositionBooks";
 import { adjectiveProducts } from "./adjectiveBooks";
 import { tokenKits, tokenBundle } from "./tokenKits";
 
-export type Platform = "direct" | "etsy" | "gumroad" | "tpt";
+export type Platform = "direct" | "etsy" | "gumroad" | "payhip" | "tpt";
 export type ProductType = "eBook" | "Printable" | "Bundle";
 
 export const platforms: Record<Platform, { name: string; short: string; color: string; ink: string; storeUrl: string; note: string }> = {
   direct: { name: "Hope Bridge", short: "Buy here", color: "#ffe45e", ink: "#10201f", storeUrl: "/shop", note: "Pay securely with PayPal · instant download" },
   etsy: { name: "Etsy", short: "Etsy", color: "#f1641e", ink: "#fff", storeUrl: "https://www.etsy.com/", note: "Instant digital download" },
   gumroad: { name: "Gumroad", short: "Gumroad", color: "#ff90e8", ink: "#10201f", storeUrl: "https://gumroad.com/", note: "Pay once, download forever" },
+  payhip: { name: "Payhip", short: "Payhip", color: "#5cc0ff", ink: "#10201f", storeUrl: "https://payhip.com/", note: "Instant download after checkout" },
   tpt: { name: "Teachers Pay Teachers", short: "TpT", color: "#3fbf8f", ink: "#10201f", storeUrl: "https://www.teacherspayteachers.com/", note: "Classroom licence available" },
 };
 
@@ -50,7 +52,8 @@ export type Product = {
 };
 
 export const products: Product[] = [
-  ...pronounProducts,
+  ...grammarPronounProducts,
+  ...grammarPrepositionProducts,
   ...adjectiveProducts,
   ...tokenKits,
   tokenBundle,

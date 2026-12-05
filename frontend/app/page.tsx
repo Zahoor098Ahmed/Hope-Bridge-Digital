@@ -28,7 +28,8 @@ import {
   Volume2,
 } from "lucide-react";
 import { apps, accent } from "@/lib/apps";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { HeroDeviceShowcase } from "@/components/HeroDeviceShowcase";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { AppMark } from "@/components/AppMark";
@@ -108,10 +109,10 @@ const benefits = [
 ];
 
 const who = [
-  { icon: HandHeart, title: "Children", text: "Autistic and non-verbal children, and children with speech delay, apraxia, Down syndrome, language or attention needs.", slugs: ["angel-talk", "bloomlearn", "bloom-focus"] },
-  { icon: Users, title: "Parents & families", text: "Set up in minutes, practise at home and see progress in plain language, in your own language.", slugs: ["angel-talk", "bloomlearn", "bloom-focus"] },
+  { icon: HandHeart, title: "Children", text: "Autistic and non-verbal children, and children with speech delay, apraxia, Down syndrome, language or attention needs.", slugs: ["angel-talk", "bloomlearn", "bloom-focus", "angel-artic", "spell-pals", "kids-learning"] },
+  { icon: Users, title: "Parents & families", text: "Set up in minutes, practise at home and see progress in plain language, in your own language.", slugs: ["angel-talk", "bloomlearn", "bloom-focus", "angel-artic", "spell-pals", "kids-learning"] },
   { icon: School, title: "Teachers & schools", text: "Classroom vocabulary, Grade 1–5 video lessons for the class projector, and progress shared with the child's team.", slugs: ["angel-talk", "bloomlearn", "nexia-bridge"] },
-  { icon: Stethoscope, title: "Therapists & clinics", text: "Verb teaching, activity builders and a game studio, plus one shared record for ABA, speech and OT teams.", slugs: ["angel-talk", "bloom-focus", "nexia-bridge"] },
+  { icon: Stethoscope, title: "Therapists & clinics", text: "Verb teaching, activity builders and a game studio, plus one shared record for ABA, speech and OT teams.", slugs: ["angel-talk", "bloom-focus", "nexia-bridge", "angel-artic"] },
 ];
 
 const guide = [
@@ -119,6 +120,9 @@ const guide = [
   { q: "My child is learning words, positions, science or math", a: "Interactive visual scenes, video-ready lessons, math stages, and 13 Grade 3 Science chapters.", slug: "bloomlearn" },
   { q: "Their therapist is working on attention and focus", a: "Adaptive focus games with heroes, guided by the therapist, played at home.", slug: "bloom-focus" },
   { q: "Our therapy team or centre needs one shared record for each child", a: "Eight role-based portals for parents, therapists, teachers, supervisors and admins.", slug: "nexia-bridge" },
+  { q: "My child needs to practise tricky speech sounds", a: "A gentle five-minute daily ladder from sound to story, with a mouth guide and kind feedback.", slug: "angel-artic" },
+  { q: "My child is learning to spell and read", a: "Seven spelling games and 30 picture stories that adjust to your child\u2019s level, ages 4 to 9.", slug: "spell-pals" },
+  { q: "My child needs help with school subjects", a: "English, Maths and Science games for Years 1 to 6, with every question read aloud.", slug: "kids-learning" },
 ];
 
 const startLabels: Record<string, string> = {
@@ -126,13 +130,17 @@ const startLabels: Record<string, string> = {
   bloomlearn: "Learning words, science & math",
   "bloom-focus": "Working on attention & focus",
   "nexia-bridge": "A team needs one shared record",
+  "angel-artic": "Practising speech sounds",
+  "spell-pals": "Learning to spell & read",
+  "kids-learning": "School subjects, Years 1 to 6",
 };
 
 const journey = [
-  { slug: "angel-talk", verb: "Communicate", text: "Say what they need, feel and think." },
-  { slug: "bloomlearn", verb: "Understand", text: "Learn each school chapter through calm video lessons." },
-  { slug: "bloom-focus", verb: "Focus", text: "Build attention, one playful game at a time." },
-  { slug: "nexia-bridge", verb: "Connect", text: "Bring the whole team around one shared picture." },
+  { slug: "angel-talk", name: "Angel Talk & Angel Artic", verb: "Communicate", text: "Say what they need and practise tricky speech sounds." },
+  { slug: "spell-pals", name: "Spell Pals", verb: "Read & Spell", text: "Spell and read with friendly guides, ages 4 to 9." },
+  { slug: "bloomlearn", name: "BloomLearn & Kids Learning", verb: "Understand", text: "Calm video lessons & English, Maths and Science play." },
+  { slug: "bloom-focus", name: "Bloom Focus", verb: "Focus", text: "Build attention, one playful game at a time." },
+  { slug: "nexia-bridge", name: "Nexia Bridge", verb: "Connect", text: "Bring the whole team around one shared picture." },
 ];
 
 const promise: [string, string][] = [
@@ -175,6 +183,25 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", "@id": `${siteUrl}/#org`, name: site.name, url: siteUrl, logo: `${siteUrl}/hope-bridge-logo.png`, description: site.description, email: site.email },
+            { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: site.name, description: site.description, publisher: { "@id": `${siteUrl}/#org` }, inLanguage: "en" },
+            ...apps.map((a) => ({
+              "@type": "SoftwareApplication",
+              name: a.name,
+              url: `${siteUrl}/apps/${a.slug}`,
+              description: a.summary,
+              applicationCategory: "EducationalApplication",
+              operatingSystem: a.platforms.join(", "),
+              inLanguage: a.languages,
+              publisher: { "@id": `${siteUrl}/#org` },
+            })),
+          ],
+        }}
+      />
       {/* ───────────── Hero (Centered layout + phones bridging hero & content) ───────────── */}
       <section className="relative isolate overflow-hidden bg-bg pt-24 pb-10 sm:pt-28 lg:pt-28">
         {/* Top sky & clouds backdrop covering hero copy, CTAs, and top half of the phones */}
@@ -243,7 +270,7 @@ export default function Home() {
               {tickerItems.map(({ label, icon: Icon, tint }, index) => (
                 <li
                   key={label}
-                  style={{ backgroundColor: `color-mix(in srgb, ${tint} 16%, white)` }}
+                  style={{ backgroundColor: `color-mix(in srgb, ${tint} 16%, var(--color-surface))` }}
                   className="flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full py-2 pr-5 pl-2 font-display text-[1.15rem] text-ink ring-1 ring-black/5 transition duration-300 hover:-translate-y-0.5 sm:text-[1.3rem]"
                 >
                   <span style={{ backgroundColor: tint }} className="grid size-8 place-items-center rounded-full text-white">
@@ -267,7 +294,7 @@ export default function Home() {
                 key={l}
                 delay={i * 70}
                 className="group relative flex min-h-[210px] flex-col items-center justify-center overflow-hidden rounded-[2rem] p-5 text-center transition duration-500 hover:-translate-y-1 hover:shadow-lift last:col-span-2 sm:p-6 sm:last:col-span-1"
-                style={{ backgroundColor: `color-mix(in srgb, ${tint} 13%, white)` }}
+                style={{ backgroundColor: `color-mix(in srgb, ${tint} 13%, var(--color-surface))` }}
               >
                 <span aria-hidden="true" style={{ backgroundColor: `color-mix(in srgb, ${tint} 22%, transparent)` }} className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-full blur-2xl" />
                 <span
@@ -292,7 +319,7 @@ export default function Home() {
       {/* ───────────── Apps ───────────── */}
       <Section id="apps" tone="alt">
         <Container>
-          <SectionHead size="xl" index="01" kicker="Our apps" title={<>Four apps. <span className={emClass}>One gentle</span> journey.</>}>
+          <SectionHead size="xl" index="01" kicker="Our apps" title={<>Seven apps. <span className={emClass}>One gentle</span> journey.</>}>
             Each app solves a different everyday challenge, and all of them share the same calm, child-first design.
           </SectionHead>
           <AppShowcase apps={apps} />
@@ -303,7 +330,7 @@ export default function Home() {
       <Section id="shop">
         <Container className="-mt-6 md:-mt-10">
           <SectionHead size="xl" index="02" kicker="Books &amp; printables" title={<>Tools for <span className={emClass}>token economy</span> and calm routines</>}>
-            eBooks and printable packs made by our team, also sold on Etsy, Gumroad and Teachers Pay Teachers. Add them to your cart and
+            eBooks and printable packs made by our team, also sold on Etsy, Gumroad, Payhip and Teachers Pay Teachers. Add them to your cart and
             check out with the store you prefer.
           </SectionHead>
           <Shop limit={4} />
@@ -388,11 +415,11 @@ export default function Home() {
           <SectionHead index="06" kicker="One family of apps" title={<>From first words to <span className={emClass}>focused learning</span></>}>
             Explore the tools that fit your child, family or team.
           </SectionHead>
-          <div className="-mt-6 md:-mt-20 lg:-mt-60">
+          <div className="-mt-4 md:-mt-8 lg:-mt-12">
           <JourneyPath
             items={journey.map((j) => {
               const a = byslug[j.slug];
-              return { slug: a.slug, name: a.name, accent: a.accent, verb: j.verb, text: j.text, mark: <AppMark app={a} size="lg" /> };
+              return { slug: a.slug, name: j.name ?? a.name, accent: a.accent, verb: j.verb, text: j.text, mark: <AppMark app={a} size="lg" /> };
             })}
           />
           </div>

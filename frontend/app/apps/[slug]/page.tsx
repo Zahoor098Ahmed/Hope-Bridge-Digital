@@ -1,5 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import {
   ArrowUpRight,
@@ -44,6 +47,10 @@ import { Reveal } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
 import { DownloadPanel, StoreBadges } from "@/components/StoreBadges";
 import { AngelTalkDemo } from "@/components/demos/AngelTalkDemo";
+import { AngelArticDemo } from "@/components/demos/AngelArticDemo";
+import { SpellPalsDemo } from "@/components/demos/SpellPalsDemo";
+import { KidsLearningDemo } from "@/components/demos/KidsLearningDemo";
+import { ScreenshotPhone } from "@/components/Mockups";
 import { BloomLearnDemo } from "@/components/demos/BloomLearnDemo";
 import { BloomFocusDemo } from "@/components/demos/BloomFocusDemo";
 import { NexiaBridgeDemo } from "@/components/demos/NexiaBridgeDemo";
@@ -71,13 +78,18 @@ export function generateStaticParams() {
   return apps.map((a) => ({ slug: a.slug }));
 }
 
+// Search results cut descriptions at ~160 characters, so end on a whole word before that.
+const clip = (s: string) => (s.length <= 158 ? s : s.slice(0, 157).replace(/\s+\S*$/, "") + "…");
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = getApp((await params).slug);
   if (!app) return {};
   return {
     title: `${app.name}: ${app.tagline}`,
-    description: app.summary,
-    openGraph: { title: `${app.name} by Hope Bridge Digital`, description: app.summary },
+    description: clip(app.summary),
+    alternates: { canonical: `/apps/${app.slug}` },
+    openGraph: { title: `${app.name} by Hope Bridge Digital`, description: app.summary, url: `/apps/${app.slug}`, type: "website", images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title: `${app.name} by Hope Bridge Digital`, description: clip(app.summary), images: ["/opengraph-image"] },
   };
 }
 
@@ -86,6 +98,11 @@ const demos = {
     Demo: AngelTalkDemo,
     title: <>Tap a picture. <span className={emClass}>Hear a voice.</span></>,
     text: "This is how a child talks with Angel Talk. Build a sentence word by word, or switch to Whole Phrases for one-tap sentences.",
+  },
+  "angel-artic": {
+    Demo: AngelArticDemo,
+    title: <>Listen. Watch. <span className={emClass}>Say it.</span></>,
+    text: "Pick a sound, climb the ladder from sound to story, then try My Turn. Notice that silence never earns a score and effort is always praised.",
   },
   bloomlearn: {
     Demo: BloomLearnDemo,
@@ -102,6 +119,16 @@ const demos = {
     title: <>One child. <span className={emClass}>Every role sees its part.</span></>,
     text: "Open the same child as a parent, therapist, supervisor or administrator, and see what each portal shows and keeps private.",
   },
+  "spell-pals": {
+    Demo: SpellPalsDemo,
+    title: <>Tap the letters. <span className={emClass}>Cheer every try.</span></>,
+    text: "Pick a level and spell the word. Try a wrong letter to see the gentle hint: no timer and no penalty, ever.",
+  },
+  "kids-learning": {
+    Demo: KidsLearningDemo,
+    title: <>Pick a year. <span className={emClass}>Pop the answer.</span></>,
+    text: "Choose a subject and a school year, then tap the balloon with the right answer. Press Hear it to have the question read aloud. A wrong answer is never punished.",
+  },
 } as const;
 
 // Two floating notes around the phone in each app's hero.
@@ -109,6 +136,18 @@ const heroNotes: Record<AppInfo["slug"], [string, string][]> = {
   "angel-talk": [
     ["Spoken aloud", "“I feel tired.”"],
     ["Two languages, one tile", "English + Arabic"],
+  ],
+  "angel-artic": [
+    ["Five minutes a day", "Sound → Syllables → Words → Story"],
+    ["Free · No ads · Offline", "Recordings stay on your device"],
+  ],
+  "spell-pals": [
+    ["7 games · 30 stories", "332 words, each with a picture"],
+    ["No ads · No accounts", "No tracking, no timers"],
+  ],
+  "kids-learning": [
+    ["Years 1 to 6", "English · Maths · Science"],
+    ["4 games + Daily Mission", "Every question can be read aloud"],
   ],
   bloomlearn: [
     ["Video lessons", "One idea per stage"],
@@ -146,6 +185,30 @@ export default async function AppPage({ params }: Props) {
 
   return (
     <div style={accent(app.accent)}>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "SoftwareApplication",
+              name: app.name,
+              url: `${siteUrl}/apps/${app.slug}`,
+              description: app.summary,
+              applicationCategory: "EducationalApplication",
+              operatingSystem: app.platforms.join(", "),
+              inLanguage: app.languages,
+              publisher: { "@type": "Organization", name: "Hope Bridge Digital", url: siteUrl },
+            },
+            ...(app.faq?.length
+              ? [{ "@type": "FAQPage", mainEntity: app.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
+              : []),
+            { "@type": "BreadcrumbList", itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+              { "@type": "ListItem", position: 2, name: app.name, item: `${siteUrl}/apps/${app.slug}` },
+            ] },
+          ],
+        }}
+      />
       {/* ───────────── Hero ───────────── */}
       <section className="relative isolate overflow-hidden bg-bg bg-grid-kid pt-32 pb-16 sm:pt-36 lg:pb-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -478,6 +541,69 @@ function Extras({ app }: { app: AppInfo }) {
       <Section>
         <Container>
           <AngelExtras emClass={emClass} />
+        </Container>
+      </Section>
+    );
+  }
+
+  if (app.slug === "angel-artic") {
+    return (
+      <Section>
+        <Container>
+          <SectionHead kicker="Inside the app" title={<>A calm ladder, <span className={emClass}>one small step at a time</span></>}>
+            Pick a sound, climb from a single sound up to a story, and watch where the lips, teeth and tongue go.
+          </SectionHead>
+          <Reveal>
+            <div className="mx-auto max-w-[920px] overflow-hidden rounded-[32px] border-2 border-line bg-[#f6efff] shadow-soft">
+              <Image src="/angel-artic/hero.jpg" alt="Angel Artic on two phones: the sound picker with early sounds, and the /s/ practice screen with the word sun and Listen, Watch mouth and My Turn buttons" width={1600} height={1200} sizes="(min-width:1024px) 920px, 100vw" className="h-auto w-full" />
+            </div>
+          </Reveal>
+        </Container>
+      </Section>
+    );
+  }
+
+  if (app.slug === "spell-pals") {
+    return (
+      <Section>
+        <Container>
+          <SectionHead kicker="Inside the app" title={<>Games, stories <span className={emClass}>and an adventure map</span></>}>
+            From the home screen and word of the day to seven spelling games, read-aloud picture stories and a map that opens stage by stage.
+          </SectionHead>
+          <Reveal>
+            <div className="mx-auto max-w-[1100px] overflow-hidden rounded-[32px] border-2 border-line bg-[#e9ecff] shadow-soft">
+              <Image src="/spell-pals/showcase.jpg" alt="Spell Pals on four phones: the home screen with the word of the day, the Spell the Word game, a read-aloud picture story and the adventure map" width={1800} height={940} sizes="(min-width:1100px) 1100px, 100vw" className="h-auto w-full" />
+            </div>
+          </Reveal>
+        </Container>
+      </Section>
+    );
+  }
+
+  if (app.slug === "kids-learning") {
+    const shots: [string, string, string][] = [
+      ["/kids-learning/welcome.jpg", "Welcome", "Play now, or save a player profile and a parent PIN"],
+      ["/kids-learning/home.jpg", "Home", "Stars, coins, the Daily Mission and three subject islands"],
+      ["/kids-learning/games.jpg", "Games", "Pick a subject, then a game for the current year"],
+      ["/kids-learning/rewards.jpg", "Rewards", "Stars, coins and 12 stickers to collect"],
+    ];
+    return (
+      <Section>
+        <Container>
+          <SectionHead kicker="Inside the app" title={<>A friendly app, <span className={emClass}>from first tap to rewards</span></>}>
+            Real screens from the app: a welcome with no sign-up, islands for each subject, games for every year and rewards that are only ever earned.
+          </SectionHead>
+          <div className="flex flex-wrap items-start justify-center gap-x-8 gap-y-12">
+            {shots.map(([src, name, text]) => (
+              <figure key={name} className="m-0 flex w-[258px] flex-col items-center text-center">
+                <ScreenshotPhone src={src} alt={`Kids Learning App ${name.toLowerCase()} screen`} />
+                <figcaption className="mt-4 max-w-[240px]">
+                  <span className="block font-display text-xl text-ink">{name}</span>
+                  <span className="mt-0.5 block text-sm font-semibold text-ink-soft">{text}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </Container>
       </Section>
     );

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Product } from "@/lib/products";
 import { Book } from "./Shop";
 
-const isCover = (src: string) => src.endsWith("/cover.jpg");
+const isCover = (src: string) => /\/cover\.jpg(\?.*)?$/.test(src);
 
 export function ProductGallery({ p, previews }: { p: Product; previews: string[] }) {
   const [i, setI] = useState(0);

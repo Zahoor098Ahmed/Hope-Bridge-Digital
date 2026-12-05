@@ -7,7 +7,7 @@ export type CatalogProduct = Product & { active: boolean; downloadUrl?: string }
 type Doc = Partial<Product> & { id: string; active?: boolean; downloadUrl?: string };
 
 const TYPES: ProductType[] = ["eBook", "Printable", "Bundle"];
-const STORES = ["etsy", "gumroad", "tpt"] as const;
+const STORES = ["etsy", "gumroad", "payhip", "tpt"] as const;
 
 async function docs(col: string): Promise<Doc[]> {
   const rows = await (await getDb()).collection(col).find({}, { projection: { _id: 0 } }).toArray();

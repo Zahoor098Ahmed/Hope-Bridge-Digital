@@ -13,19 +13,20 @@ export type JourneyItem = {
   mark: ReactNode;
 };
 
-const STEP = ["one", "two", "three", "four"];
+const STEP = ["one", "two", "three", "four", "five"];
 
-// Path in a 1200 x 590 box (top 110 cropped); the four nodes sit exactly on it.
+// Path in a 1200 x 480 box (top 80 cropped); the five nodes sit evenly along it.
 const W = 1200;
-const TOP = 110; // crop the empty space above the road
-const H = 590;
+const TOP = 80; // crop the empty space above the road
+const H = 480;
 const PATH =
-  "M0 400 C70 440 90 470 150 470 C260 470 330 300 450 300 C570 300 640 400 750 400 C870 400 930 150 1050 150 C1110 150 1150 165 1200 175";
+  "M0 320 C50 360 75 375 120 375 C215 375 265 245 360 245 C455 245 505 360 600 360 C695 360 745 235 840 235 C935 235 985 165 1080 165 C1130 165 1165 175 1200 185";
 const NODES: [number, number][] = [
-  [150, 470],
-  [450, 300],
-  [750, 400],
-  [1050, 150],
+  [120, 375],
+  [360, 245],
+  [600, 360],
+  [840, 235],
+  [1080, 165],
 ];
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 
@@ -75,7 +76,7 @@ export function JourneyPath({ items }: { items: JourneyItem[] }) {
   return (
     <>
       {/* ─── Desktop: winding road ─── */}
-      <div ref={boxRef} className="relative hidden aspect-[1200/590] w-full lg:block">
+      <div ref={boxRef} className="relative hidden aspect-[1200/480] w-full lg:block">
         <svg viewBox={`0 ${TOP} ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="jp-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
@@ -139,13 +140,13 @@ export function JourneyPath({ items }: { items: JourneyItem[] }) {
                 href={`/apps/${it.slug}`}
                 style={{ ...({ left: `${(x / W) * 100}%`, top: `calc(${((y - TOP) / H) * 100}% + 62px)` } as CSSProperties), ["--accent" as string]: it.accent } as CSSProperties}
                 className={cx(
-                  "group absolute z-10 w-[250px] -translate-x-1/2 text-center no-underline transition duration-700 ease-out",
+                  "group absolute z-10 w-[210px] -translate-x-1/2 text-center no-underline transition duration-700 ease-out",
                   on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
                 )}
               >
                 <p className="text-sm font-bold tracking-wide text-[var(--accent)] uppercase">Step {STEP[i]}</p>
-                <h3 className="mt-0.5 font-display text-[clamp(1.7rem,2.6vw,2.4rem)] leading-tight tracking-[-0.01em] text-ink">{it.verb}</h3>
-                <p className="mx-auto mt-1.5 max-w-[240px] leading-snug font-semibold text-ink-soft">{it.text}</p>
+                <h3 className="mt-0.5 font-display text-[clamp(1.4rem,2.1vw,2rem)] leading-tight tracking-[-0.01em] text-ink">{it.verb}</h3>
+                <p className="mx-auto mt-1.5 max-w-[195px] leading-snug font-semibold text-ink-soft">{it.text}</p>
                 <span className="mt-2 inline-flex items-center gap-1 text-[0.95rem] font-extrabold text-[var(--accent)] transition group-hover:gap-2">
                   with {it.name} <span aria-hidden="true">→</span>
                 </span>

@@ -902,8 +902,380 @@ export function AppPhonePair({ slug, size = "default" }: { slug: keyof typeof ph
   );
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   Angel Artic Phone (speech sound picker, and the /s/ practice ladder)
+   ─────────────────────────────────────────────────────────────────────────── */
+
+const articSounds: [string, string, string][] = [
+  ["🎈", "/p/", "#ebe7ff"], ["🐻", "/b/", "#d9f7f2"], ["🌙", "/m/", "#fff0c4"], ["🐯", "/t/", "#ffe3e0"],
+  ["🐶", "/d/", "#ffe0ec"], ["👃", "/n/", "#d9f7f2"], ["🏠", "/h/", "#ffe3e0"], ["🐺", "/w/", "#ffe0ec"],
+];
+const articLater: [string, string][] = [["🐍", "/s/"], ["🌈", "/r/"], ["🦷", "/th/"], ["🚂", "/ch/"]];
+const articSteps = ["Sound", "Syllables", "Words", "Phrases", "Sentences", "Story"];
+type ArticTab = "sounds" | "practice" | "play" | "talk" | "parents";
+const articTabs: [ArticTab, string, string][] = [["sounds", "Sounds", "🏠"], ["practice", "Practice", "🎤"], ["play", "Play", "🎮"], ["talk", "Talk", "💬"], ["parents", "Parents", "📊"]];
+const talkTiles: [string, string][] = [
+  ["🙋", "I"], ["👐", "want"], ["➕", "more"], ["🆘", "help"],
+  ["🍽️", "eat"], ["🥤", "drink"], ["🧸", "play"], ["🚶", "go"],
+  ["👍", "yes"], ["🙅", "no"], ["🥺", "please"], ["⚽", "ball"],
+];
+
+export function AngelArticPhone({ className, alternate = false }: { className?: string; alternate?: boolean }) {
+  const [tab, setTab] = useState<ArticTab>(alternate ? "practice" : "sounds");
+  const [sound, setSound] = useState("/s/");
+  const [place, setPlace] = useState(0);
+  const [heard, setHeard] = useState(false);
+  const [words, setWords] = useState<string[]>(["I", "want", "drink"]);
+  const [spoken, setSpoken] = useState(false);
+  const chip = "rounded-full bg-white/25 px-1.5 py-0.5 text-[9px] font-bold";
+  const pick = (s: string) => { setSound(s); setHeard(false); setTab("practice"); };
+
+  return (
+    <Phone className={className} label="Angel Artic speech sound practice">
+      <div className="flex shrink-0 items-center justify-between bg-[#ff6b57] px-3.5 py-2 text-white">
+        <span className="leading-tight">
+          <span className="block font-head text-[12px] font-bold">Angel Artic</span>
+          <span className="block text-[7.5px] font-bold tracking-[0.12em] opacity-90">SPEAK · PLAY · SHINE</span>
+        </span>
+        <span className="flex gap-1"><span className={chip}>🔥 6 days</span><span className={chip}>⭐ 59</span></span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col bg-[#fffaf0]">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden px-3 pt-2">
+          {tab === "sounds" && (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-[18px] shadow-2xs">💬</span>
+                <span className="rounded-xl bg-white px-2 py-1.5 text-[10px] font-bold shadow-2xs">Hi Maya! Pick a sound and let&apos;s practise!</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#d8d3ff] text-[9px] font-extrabold">4/5</span>
+              </div>
+              <div className="flex gap-1 text-[9px] font-bold"><span className="rounded-full bg-[#fff0c4] px-2 py-0.5">⭐ 59</span><span className="rounded-full bg-[#fff0c4] px-2 py-0.5">✨ 320 XP</span><span className="rounded-full bg-[#ffe3e0] px-2 py-0.5">🔥 6 days</span></div>
+              <button type="button" onClick={() => pick("/p/")} className="cursor-pointer rounded-xl bg-[#ff6b57] py-2 text-[10px] font-extrabold text-white active:scale-95">▶ Continue /p/ · Phrases</button>
+              <div className="flex gap-1.5">
+                <span className="flex-1 rounded-xl bg-[#ff9ec4] py-1.5 text-center text-[9.5px] font-extrabold text-white">📅 Daily</span>
+                <button type="button" onClick={() => setTab("play")} className="flex-1 cursor-pointer rounded-xl bg-[#1fb89a] py-1.5 text-center text-[9.5px] font-extrabold text-white">🎮 Play &amp; Rewards</button>
+              </div>
+              <div className="text-[10px] font-extrabold">Early sounds</div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {articSounds.map(([e, st, bg]) => (
+                  <button key={st} type="button" onClick={() => pick(st)} style={{ background: bg }} className="grid cursor-pointer place-items-center gap-0.5 rounded-xl py-1.5 text-[9.5px] font-extrabold active:scale-95">
+                    <Emoji e={e} size={18} />{st}
+                  </button>
+                ))}
+              </div>
+              <div className="text-[10px] font-extrabold">Later sounds</div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {articLater.map(([e, st]) => (
+                  <button key={st} type="button" onClick={() => pick(st)} className="grid cursor-pointer place-items-center gap-0.5 rounded-xl bg-[#e7f0ff] py-1.5 text-[9.5px] font-extrabold active:scale-95">
+                    <Emoji e={e} size={18} />{st}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {tab === "practice" && (
+            <>
+              <button type="button" onClick={() => setTab("sounds")} className="cursor-pointer self-start text-[9.5px] font-bold text-[#2f7bff]">‹ All sounds</button>
+              <div className="flex items-center justify-between"><span className="font-head text-[15px] font-bold">{sound} sound</span><span className="rounded-full bg-[#ffe3e0] px-2 py-0.5 text-[8.5px] font-bold text-[#c2410c]">Word 1 of 6</span></div>
+              <div className="flex flex-wrap gap-1">
+                {articSteps.map((st, i) => <span key={st} className={cx("rounded-full px-1.5 py-0.5 text-[8.5px] font-bold", i < 3 ? "bg-[#ebe7ff] text-[#5b3fd1]" : "bg-white text-[#6e7191]")}>{st}{i < 3 ? " ✓" : ""}</span>)}
+              </div>
+              <div className="flex gap-1">
+                {["Start", "Middle", "End"].map((p, i) => (
+                  <button key={p} type="button" onClick={() => setPlace(i)} className={cx("flex-1 cursor-pointer rounded-lg py-1 text-[9px] font-extrabold", place === i ? "bg-[#f5c542]" : "bg-[#ebe7ff]")}>{p}</button>
+                ))}
+              </div>
+              <div className="rounded-2xl border border-[#cfe0f7] bg-[#dcebfb] py-2 text-center">
+                <span className="inline-block rounded-full bg-[#232546] px-2 py-0.5 text-[7.5px] font-bold tracking-wider text-white">{["START", "MIDDLE", "END"][place]} OF WORD</span>
+                <div className="mt-0.5"><Emoji e="☀️" size={38} /></div>
+                <div className="font-head text-[20px] leading-none font-bold"><span className="text-[#ff6b57]">s</span>un</div>
+                <div className="text-[9px] italic text-[#6e7191]">&ldquo;The sun shines.&rdquo;</div>
+              </div>
+              <div className="rounded-xl bg-[#fff0c4] p-2">
+                <div className="mb-1 text-[9.5px] font-extrabold">👄 Watch the mouth</div>
+                <div className="flex flex-wrap gap-1 text-[8.5px] font-bold">
+                  <span className="rounded-full bg-white px-1.5 py-0.5">1. Teeth close together</span>
+                  <span className="rounded-full bg-white px-1.5 py-0.5">Voice OFF</span>
+                  <span className="rounded-full bg-white px-1.5 py-0.5">Air goes out the mouth</span>
+                </div>
+              </div>
+              <div aria-live="polite" className="min-h-[12px] text-center text-[9px] font-bold text-[#0d8f6f]">{heard ? "Lovely try! ⭐ +10 XP" : ""}</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <span className="rounded-xl bg-[#2f7bff] py-1.5 text-center text-[9.5px] font-extrabold text-white">🔊 Listen</span>
+                <span className="rounded-xl border-2 border-[#f5c542] bg-white py-1.5 text-center text-[9.5px] font-extrabold">👀 Watch mouth</span>
+              </div>
+              <button type="button" onClick={() => setHeard(true)} className="cursor-pointer rounded-xl bg-[#ff6b57] py-1.5 text-[10px] font-extrabold text-white active:scale-95">🎤 My Turn: Say it!</button>
+            </>
+          )}
+
+          {tab === "play" && (
+            <>
+              <div className="font-head text-[14px] font-bold">Play &amp; Rewards</div>
+              <div className="flex items-center justify-around rounded-2xl bg-[#fdeeb4] py-2.5 text-center">
+                <span className="grid size-10 place-items-center rounded-xl bg-white text-[20px] shadow-2xs">💬</span>
+                <span><span className="block text-[11px] font-extrabold">Maya</span><span className="text-[9px] font-bold">⭐ 59 · ✨ 320 XP</span><span className="block text-[8px] text-[#6e7191]">XP is never spent or lost</span></span>
+              </div>
+              <div className="text-[10.5px] font-extrabold">Adventure map 🗺️</div>
+              <div className="text-[8.5px] font-semibold text-[#6e7191]">Master words to open new worlds. Tap a world to start its quest.</div>
+              <div className="relative h-[150px] rounded-2xl bg-[linear-gradient(180deg,#e7f6ee,#fff6cf)]">
+                {[["🌻", "10%", "8%", "Sunny Meadow", "2 / 5 stops", "#d4f6e7"], ["🌈", "55%", "42%", "Rainbow River", "0 / 5 stops", "#ebe7ff"], ["🔒", "12%", "72%", "Locked", "", "#fff"]].map(([e, l, t, n, sub, bg]) => (
+                  <span key={n} style={{ left: l, top: t }} className="absolute text-center">
+                    <span style={{ background: bg }} className="mx-auto grid size-9 place-items-center rounded-full border-2 border-[#8d7cf0] shadow-2xs"><Emoji e={e} size={18} /></span>
+                    <span className="block text-[8.5px] font-extrabold">{n}</span><span className="block text-[7.5px] text-[#6e7191]">{sub}</span>
+                  </span>
+                ))}
+              </div>
+              <div className="flex justify-center gap-1.5"><Emoji e="🌟" size={18} /><Emoji e="🦄" size={18} /><Emoji e="🚀" size={18} /><Emoji e="🌈" size={18} /><span className="self-center text-[9px] font-bold text-[#6e7191]">stickers</span></div>
+            </>
+          )}
+
+          {tab === "talk" && (
+            <>
+              <div className="font-head text-[14px] font-bold">Angel Talk 💬</div>
+              <div className="text-[8.5px] font-semibold text-[#6e7191]">Tap pictures to build a sentence, then tap the speaker.</div>
+              <div className="flex min-h-[44px] items-center gap-1 rounded-xl border-2 border-[#8d7cf0] bg-white p-1.5">
+                <span className="flex flex-1 flex-wrap gap-1">
+                  {words.length === 0 && <span className="text-[9px] font-semibold text-[#9aa0c0]">Tap a picture…</span>}
+                  {words.map((w, i) => <span key={i} className="rounded-full bg-[#fff0c4] px-2 py-0.5 text-[10px] font-bold">{w}</span>)}
+                </span>
+                <button type="button" aria-label="Clear" onClick={() => { setWords([]); setSpoken(false); }} className="grid size-6 cursor-pointer place-items-center rounded-full bg-[#ffe0e0] text-[10px]">✕</button>
+                <button type="button" onClick={() => words.length && setSpoken(true)} className="cursor-pointer rounded-full bg-[#5b4fe0] px-2.5 py-1.5 text-[9.5px] font-extrabold text-white">🔊 Speak</button>
+              </div>
+              <div aria-live="polite" className="min-h-[11px] text-[8.5px] font-bold text-[#5b3fd1]">{spoken ? `🔊 “${words.join(" ")}.”` : ""}</div>
+              <div className="flex gap-1 text-[8.5px] font-bold"><span className="rounded-full bg-[#5b4fe0] px-2 py-0.5 text-white">⭐ Core</span><span className="rounded-full bg-[#d9f7f2] px-2 py-0.5">Actions</span><span className="rounded-full bg-[#ffe0ec] px-2 py-0.5">Feelings</span><span className="rounded-full bg-[#ffe3e0] px-2 py-0.5">Food</span></div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {talkTiles.map(([e, w]) => (
+                  <button key={w} type="button" onClick={() => { if (words.length < 6) { setWords((x) => [...x, w]); setSpoken(false); } }} className="grid cursor-pointer place-items-center gap-0.5 rounded-xl bg-[#ece8ff] py-1.5 text-[8.5px] font-bold active:scale-95">
+                    <Emoji e={e} size={18} />{w}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {tab === "parents" && (
+            <>
+              <div className="flex items-center justify-between"><span className="font-head text-[14px] font-bold">Parents</span><span className="rounded-full bg-[#ebe7ff] px-2 py-0.5 text-[8.5px] font-bold text-[#5b3fd1]">🔒 PIN</span></div>
+              <div className="rounded-xl bg-white p-2 shadow-2xs">
+                <div className="mb-1 text-[9.5px] font-extrabold">Accuracy · last 14 days</div>
+                <div className="flex h-[52px] items-end gap-[3px]">
+                  {[40, 52, 48, 60, 55, 66, 62, 70, 68, 74, 72, 80, 78, 86].map((h, i) => <span key={i} style={{ height: `${h * 0.6}%` }} className="flex-1 rounded-t bg-[#3ccf9a]" />)}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white p-2 shadow-2xs">
+                <div className="mb-1 text-[9.5px] font-extrabold">Mastery per sound</div>
+                {[["/p/", 92, "Secure"], ["/s/", 64, "Improving"], ["/r/", 18, "New"]].map(([st, v, l]) => (
+                  <div key={st} className="mb-1 flex items-center gap-1.5 text-[8.5px] font-bold"><span className="w-6">{st}</span><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10"><span style={{ width: `${v}%` }} className="block h-full rounded-full bg-[#5b4fe0]" /></span><span className="w-12 text-end text-[#6e7191]">{l}</span></div>
+                ))}
+              </div>
+              <div className="rounded-xl bg-[#fff0c4] px-2 py-1.5 text-[9px] font-bold">🔇 2 tries where no sound was heard</div>
+              <div className="grid grid-cols-2 gap-1.5 text-center text-[9px] font-extrabold">
+                <span className="rounded-xl bg-[#2f7bff] py-1.5 text-white">📄 PDF report</span>
+                <span className="rounded-xl bg-white py-1.5 shadow-2xs">➕ Custom words</span>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div role="tablist" aria-label="Angel Artic sections" className="mx-2 mb-3 mt-1.5 flex shrink-0 justify-between rounded-2xl bg-white px-1 py-1 shadow-2xs">
+          {articTabs.map(([k, label, e]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx("flex cursor-pointer flex-col items-center rounded-xl px-2 py-0.5 text-[7.5px] font-bold", tab === k ? "bg-[#ffe3de] text-[#c2410c]" : "text-[#6e7191]")}>
+              <Emoji e={e} size={13} />{label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </Phone>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Spell Pals Phone (home screen, and the Spell the Word game)
+   ─────────────────────────────────────────────────────────────────────────── */
+
+type SpellTab = "home" | "games" | "stories" | "rewards";
+const spellTabs: [SpellTab, string, string][] = [["home", "Home", "🏠"], ["games", "Games", "🎮"], ["stories", "Stories", "📖"], ["rewards", "Rewards", "🏆"]];
+const spellGames: [string, string, string][] = [
+  ["🔤", "Spell the Word", "#fff0c4"], ["🖼️", "Match Picture", "#d9f7f2"],
+  ["🎵", "Rhyme Time", "#ebe7ff"], ["🧠", "Memory Match", "#ffe0ec"],
+  ["🔡", "Pick the Letter", "#ffe9d6"], ["🔊", "Sound Out", "#dff1ff"],
+];
+const spellTray = ["L", "K", "S", "T", "N", "A", "M", "I"];
+
+export function SpellPalsPhone({ className, alternate = false }: { className?: string; alternate?: boolean }) {
+  const word = "SNAIL";
+  const [tab, setTab] = useState<SpellTab>(alternate ? "games" : "home");
+  const [placed, setPlaced] = useState<string[]>([]);
+  const [used, setUsed] = useState<number[]>([]);
+  const [oops, setOops] = useState(false);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [stars, setStars] = useState(12);
+  const done = placed.length === word.length;
+
+  const tap = (i: number) => {
+    if (used.includes(i) || done) return;
+    if (spellTray[i] === word[placed.length]) {
+      const next = [...placed, spellTray[i]];
+      setPlaced(next);
+      setUsed((u) => [...u, i]);
+      setOops(false);
+      if (next.length === word.length) setStars((n) => n + 3);
+    } else setOops(true);
+  };
+  const reset = () => { setPlaced([]); setUsed([]); setOops(false); };
+  const chip = "rounded-full bg-white px-2 py-1 text-[9px] font-bold shadow-2xs";
+
+  return (
+    <Phone className={className} label="Spell Pals spelling and reading">
+      <div className="flex min-h-0 flex-1 flex-col bg-[linear-gradient(180deg,#cfe9ff,#f6efff)]">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden px-3 pt-1.5">
+          {tab === "home" && (
+            <>
+              <div className="flex items-center justify-between">
+                <span className={chip}><Emoji e="🐰" size={11} /> Hi, Mia! <span className="text-[#ff9a1f]">★ {stars} stickers</span></span>
+                <button type="button" onClick={() => setTab("rewards")} className="cursor-pointer rounded-full bg-[#fde9a8] px-2 py-1 text-[9px] font-bold">🗺️ Map</button>
+              </div>
+              <div className="flex items-center justify-center gap-2">
+                <span className="font-head text-[24px] leading-none font-bold text-[#232a6b]">Spell <span className="text-[#ff6b57]">Pals</span></span>
+                <Emoji e="🦁" size={24} /><Emoji e="🐰" size={24} />
+              </div>
+              <div className="rounded-xl bg-white/85 p-2 shadow-2xs">
+                <div className="mb-1 flex justify-between text-[9px] font-bold"><span>Today&apos;s goal</span><span className="text-[#3d7bf0]">3 / 5 words</span></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-black/10"><div className="h-full w-3/5 rounded-full bg-[#3d7bf0]" /></div>
+                <div className="mt-1 flex gap-1 text-[8.5px] font-bold text-[#6e7191]"><span>🔥 4-day streak</span><span>· Level 2 · Sprout</span></div>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-[#fff0c4] px-2.5 py-1.5">
+                <span><span className="block text-[7.5px] font-bold tracking-wider text-[#a2681a]">WORD OF THE DAY</span><span className="font-head text-[15px] font-bold tracking-widest">elephant</span></span>
+                <span className="rounded-full bg-white px-2 py-1 text-[9px] font-bold">🔊 Hear it</span>
+              </div>
+              <button type="button" onClick={() => setTab("games")} className="cursor-pointer rounded-xl bg-[#3d7bf0] py-2 text-[10px] font-extrabold text-white active:scale-95">▶ Continue · Spell the Word</button>
+              <div className="grid grid-cols-3 gap-1.5">
+                {spellGames.map(([e, t, bg]) => (
+                  <button key={t} type="button" onClick={() => setTab("games")} style={{ background: bg }} className="grid cursor-pointer place-items-center gap-0.5 rounded-xl px-1 py-2 text-center text-[8.5px] leading-tight font-extrabold active:scale-95">
+                    <Emoji e={e} size={18} />{t}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => setTab("stories")} className="flex cursor-pointer items-center gap-2 rounded-xl bg-white/90 p-2 text-left shadow-2xs">
+                <span className="grid size-8 place-items-center rounded-lg bg-[#d9f7f2]"><Emoji e="🐰" size={20} /></span>
+                <span className="leading-tight"><span className="block text-[10px] font-extrabold">Benny&apos;s Big Day</span><span className="text-[8.5px] font-bold text-[#6e7191]">Read-aloud story · Page 2 of 5</span></span>
+                <span className="ms-auto text-[9px] font-bold text-[#3d7bf0]">Read ›</span>
+              </button>
+            </>
+          )}
+
+          {tab === "games" && (
+            <>
+              <div className="flex items-center justify-between">
+                <span className={chip}><Emoji e="🦁" size={11} /> Level 2 · Sprout</span>
+                <span className="rounded-full bg-[#fde9a8] px-2 py-1 text-[9px] font-bold">⭐ {stars}</span>
+              </div>
+              <div className="font-head text-[13px] font-bold text-[#232a6b]">Spell the Word</div>
+              <div className="grid place-items-center rounded-2xl bg-white py-3 text-center shadow-2xs">
+                <Emoji e="🐌" size={52} />
+                <div className="mt-1 text-[8.5px] font-bold text-[#6e7191]">Tap the letters in order · 🔊 Hear it</div>
+              </div>
+              <div className="flex justify-center gap-1">
+                {word.split("").map((_, i) => (
+                  <span key={i} className={cx("grid size-[30px] place-items-center rounded-lg border-2 font-head text-[16px] font-bold", placed[i] ? "border-[#3ccf9a] bg-[#d9f7f2]" : "border-dashed border-[#a99cf0] bg-white/60")}>{placed[i] ?? ""}</span>
+                ))}
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 px-1">
+                {spellTray.map((c, i) => (
+                  <button key={i} type="button" onClick={() => tap(i)} disabled={used.includes(i)} className={cx("grid h-8 cursor-pointer place-items-center rounded-lg font-head text-[16px] font-bold text-white active:scale-95", ["bg-[#3d7bf0]", "bg-[#ff6b57]", "bg-[#f5b928]", "bg-[#2fb77e]"][i % 4], used.includes(i) && "opacity-25")}>{c}</button>
+                ))}
+              </div>
+              <div aria-live="polite" className="rounded-xl bg-[#fff0c4] px-2 py-1.5 text-center text-[9px] font-bold text-[#7a5200]">
+                {done ? "⭐⭐⭐ Great spelling! Next word coming up" : oops ? "Try again! Hint: it starts with S. No timer, no penalty." : "💡 Hint: it starts with S and ends with L."}
+              </div>
+              {done ? (
+                <button type="button" onClick={reset} className="cursor-pointer rounded-xl bg-[#3d7bf0] py-1.5 text-[10px] font-extrabold text-white">Play again</button>
+              ) : (
+                <div className="flex justify-center gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={cx("h-1.5 w-6 rounded-full", i < 3 ? "bg-[#5b3fd1]" : "bg-black/10")} />)}</div>
+              )}
+            </>
+          )}
+
+          {tab === "stories" && (
+            <>
+              <div className="flex items-center justify-between">
+                <span className={chip}>📖 Benny&apos;s Big Day · 2 of 5</span>
+                <span className="rounded-full bg-[#fde9a8] px-2 py-1 text-[9px] font-bold">🔊 Read to me</span>
+              </div>
+              <div className="flex items-center justify-center gap-2 rounded-2xl bg-[#d9f7f2] py-3"><Emoji e="🐰" size={44} /><Emoji e="🥕" size={40} /></div>
+              <div className="rounded-xl bg-white p-2.5 text-center text-[11.5px] leading-snug font-bold shadow-2xs">
+                Benny the <mark className="rounded bg-[#fde9a8] px-0.5">bunny</mark> hops to the garden and finds a big <span className="text-[#ff6b57]">carrot</span>.
+                <div className="mt-1 text-[8px] font-semibold text-[#6e7191]">Tap any word to hear it</div>
+              </div>
+              <div className="rounded-xl bg-[#ece8ff] p-2">
+                <div className="mb-1.5 text-[9.5px] font-extrabold">❓ What does Benny find?</div>
+                <div className="flex justify-center gap-2">
+                  {[["🥕", "carrot"], ["🍎", "apple"], ["🐟", "fish"]].map(([e, k]) => (
+                    <button key={k} type="button" onClick={() => setAnswer(k)} className={cx("grid size-10 cursor-pointer place-items-center rounded-xl bg-white", answer === k && (k === "carrot" ? "ring-2 ring-[#3ccf9a]" : "ring-2 ring-[#ff9a8f]"))}><Emoji e={e} size={22} /></button>
+                  ))}
+                </div>
+              </div>
+              <div aria-live="polite" className="text-center text-[9.5px] font-bold text-[#7a5200]">{answer === null ? "Pick the picture that matches the story." : answer === "carrot" ? "Yes! ⭐⭐⭐ Well read!" : "Nice try! Look at the story again. 💛"}</div>
+            </>
+          )}
+
+          {tab === "rewards" && (
+            <>
+              <div className="flex items-center justify-between">
+                <span className={chip}>🗺️ Adventure Map · Level 1</span>
+                <span className="rounded-full bg-[#fde9a8] px-2 py-1 text-[9px] font-bold">⭐ {stars}</span>
+              </div>
+              <div className="rounded-xl bg-white/85 p-2 shadow-2xs">
+                <div className="mb-1 text-[9px] font-bold">World 1 · Seedling Valley</div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-black/10"><div className="h-full w-[55%] rounded-full bg-[#2fb77e]" /></div>
+              </div>
+              <div className="relative h-[170px] rounded-2xl bg-[linear-gradient(180deg,#d9f7f2,#fff6cf)]">
+                {[["🐰", "18%", "78%", "#d4f6e7"], ["🦆", "70%", "66%", "#d4f6e7"], ["🦊", "30%", "42%", "#ffe3a3"], ["🔒", "66%", "28%", "#fff"], ["🏆", "36%", "6%", "#ff9a8f"]].map(([e, l, t, bg]) => (
+                  <span key={t} style={{ left: l, top: t, background: bg }} className="absolute grid size-8 place-items-center rounded-full shadow-2xs"><Emoji e={e} size={16} /></span>
+                ))}
+              </div>
+              <div className="rounded-xl bg-white/90 px-2 py-1.5 text-[9px] font-bold shadow-2xs">Next: Sunny Apple Orchard with Rosie Fox 🍎</div>
+              <div className="flex justify-center gap-1.5 text-[18px]"><Emoji e="🌟" size={18} /><Emoji e="🦄" size={18} /><Emoji e="🚀" size={18} /><Emoji e="🌈" size={18} /><span className="text-[9px] font-bold text-[#6e7191] self-center">+ {stars} stickers</span></div>
+            </>
+          )}
+        </div>
+
+        <div role="tablist" aria-label="Spell Pals sections" className="mx-2 mb-3 mt-1.5 flex shrink-0 justify-between rounded-2xl bg-white px-1.5 py-1 shadow-2xs">
+          {spellTabs.map(([k, label, e]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx("flex cursor-pointer flex-col items-center rounded-xl px-2.5 py-0.5 text-[8px] font-bold", tab === k ? "bg-[#e7e5ff] text-[#5b3fd1]" : "text-[#6e7191]")}>
+              <Emoji e={e} size={13} />{label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </Phone>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Kids Learning App: real screenshots shown inside the phone frame
+   ─────────────────────────────────────────────────────────────────────────── */
+
+export function ScreenshotPhone({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  return (
+    <Phone className={className} label={alt}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} width={780} height={1560} loading="eager" decoding="async" draggable={false} className="min-h-0 w-full flex-1 object-cover object-top" />
+    </Phone>
+  );
+}
+
+export function KidsLearningPhone({ className, alternate = false }: { className?: string; alternate?: boolean }) {
+  return alternate
+    ? <ScreenshotPhone className={className} src="/kids-learning/games.jpg" alt="Kids Learning App games screen: choose a subject and a game" />
+    : <ScreenshotPhone className={className} src="/kids-learning/home.jpg" alt="Kids Learning App home screen with Daily Mission and the English, Maths and Science islands" />;
+}
+
 export const phones = {
   "angel-talk": AngelTalkPhone,
+  "angel-artic": AngelArticPhone,
+  "spell-pals": SpellPalsPhone,
+  "kids-learning": KidsLearningPhone,
   bloomlearn: BloomLearnPhone,
   "bloom-focus": BloomFocusPhone,
   "nexia-bridge": NexiaBridgePhone,

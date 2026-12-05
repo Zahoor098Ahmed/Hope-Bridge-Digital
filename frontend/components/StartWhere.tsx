@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { HeartHandshake, Sprout, Target, Volume2 } from "lucide-react";
-import { BloomFocusPhone, BloomLearnPhone, NexiaBridgePhone, AngelTalkPhone } from "./Mockups";
+import { GraduationCap, HeartHandshake, Mic, SpellCheck, Sprout, Target, Volume2 } from "lucide-react";
+import { AngelArticPhone, SpellPalsPhone, KidsLearningPhone, BloomFocusPhone, BloomLearnPhone, NexiaBridgePhone, AngelTalkPhone } from "./Mockups";
 import { ArrowChip, buttonClass, cx } from "./ui";
 
 export type StartItem = {
-  slug: "angel-talk" | "bloomlearn" | "bloom-focus" | "nexia-bridge";
+  slug: "angel-talk" | "angel-artic" | "spell-pals" | "kids-learning" | "bloomlearn" | "bloom-focus" | "nexia-bridge";
   name: string;
   accent: string;
   label: string; // short chip text
@@ -16,7 +16,7 @@ export type StartItem = {
   mark: ReactNode;
 };
 
-const icons = { "angel-talk": Volume2, bloomlearn: Sprout, "bloom-focus": Target, "nexia-bridge": HeartHandshake };
+const icons = { "angel-talk": Volume2, "angel-artic": Mic, "spell-pals": SpellCheck, "kids-learning": GraduationCap, bloomlearn: Sprout, "bloom-focus": Target, "nexia-bridge": HeartHandshake };
 
 const ROW = 76; // px between chips
 const SPAN = 3; // rendered each side; only ±2 are visible // chips rendered above / below the active one
@@ -92,6 +92,9 @@ function Signpost() {
 
 function PhoneFor({ slug }: { slug: StartItem["slug"] }) {
   if (slug === "angel-talk") return <AngelTalkPhone />;
+  if (slug === "angel-artic") return <AngelArticPhone />;
+  if (slug === "spell-pals") return <SpellPalsPhone />;
+  if (slug === "kids-learning") return <KidsLearningPhone />;
   if (slug === "bloomlearn") return <BloomLearnPhone />;
   if (slug === "bloom-focus") return <BloomFocusPhone />;
   return <NexiaBridgePhone />;

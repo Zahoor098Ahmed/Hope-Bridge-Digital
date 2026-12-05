@@ -1,9 +1,12 @@
 import Image from "next/image";
 import type { AppInfo } from "@/lib/apps";
-import { HeartHandshake, Sprout, Target } from "lucide-react";
+import { GraduationCap, HeartHandshake, Mic, SpellCheck, Sprout, Target } from "lucide-react";
 import { cx } from "./ui";
 
 const marks = {
+  "angel-artic": Mic,
+  "spell-pals": SpellCheck,
+  "kids-learning": GraduationCap,
   bloomlearn: Sprout,
   "bloom-focus": Target,
   "nexia-bridge": HeartHandshake,

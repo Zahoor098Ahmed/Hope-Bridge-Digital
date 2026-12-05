@@ -4,7 +4,7 @@
 import type { Product } from "./products";
 
 type Kit = {
-  id: string; title: string; blurb: string; bg: string; badge?: string; featured?: boolean;
+  id: string; title: string; blurb: string; bg: string; badge?: string; featured?: boolean; letter?: boolean;
   theme: string; levels: string[]; tokens: string; certs: string; who: string; map: string; bank: string;
 };
 
@@ -30,6 +30,20 @@ const kits: Kit[] = [
     tokens: "20 fuel cells, 18 planets, 30 stars and 6 comets", certs: "“Mission Complete!” and “Space Superstar!”", who: "Parents and families",
     map: "My Mission Map", bank: "Space Station star bank with a Space Shop and Star Log",
   },
+  {
+    id: "tokens-hangar-to-horizon", title: "Hangar to Horizon · Airplane Token Economy Kit", bg: "#d6ecff", letter: true,
+    blurb: "An airplane-themed token economy in five levels: passengers, suitcases, a passport bank and a pilot self-check card.",
+    theme: "airplane", levels: ["Little Plane", "Pack & Go", "Jumbo Jet", "Passport", "Pilot"],
+    tokens: "15 passengers and 15 suitcases", certs: "“Up, Up and Away!” and “Flying Solo!”", who: "Parents, teachers and therapists",
+    map: "My Flight Path", bank: "Passport stamp bank with an Airport Shop and Stamp Log",
+  },
+  {
+    id: "tokens-depot-to-destination", title: "Depot to Destination · Train Token Economy Kit", bg: "#ffe0d6", letter: true,
+    blurb: "A train-themed token economy in five levels: train cars, tickets, a ticket book bank and a conductor self-check card.",
+    theme: "train", levels: ["Little Train", "All Aboard", "Express", "Ticket Book", "Conductor"],
+    tokens: "15 train cars and 15 tickets", certs: "“Full Steam Ahead!” and “Destination Reached!”", who: "Parents, teachers and therapists",
+    map: "My Train Line", bank: "Ticket Book bank with a Station Shop and Ticket Log",
+  },
 ];
 
 export const tokenKits: Product[] = kits.map((k) => ({
@@ -41,7 +55,7 @@ export const tokenKits: Product[] = kits.map((k) => ({
   emoji: "⭐",
   bg: k.bg,
   pages: "15 pages",
-  format: "PDF · A4 · Print & laminate",
+  format: k.letter ? "PDF · US Letter · Print & laminate" : "PDF · A4 · Print & laminate",
   featured: k.featured,
   badge: k.badge,
   look: "flat",
@@ -64,9 +78,11 @@ export const tokenKits: Product[] = kits.map((k) => ({
     forWho: [k.who, "Children who work better with clear, visual goals", "Home, classroom or therapy room use (one licence per family, teacher or therapist)"],
     previews: ["Mockup", "Side angle", "Flat lay", "Sheets"],
     faq: [
-      { q: "What do I get?", a: "One 15-page PDF in A4 size. Print the pages you need, as many times as you need, for your own child or your own classroom." },
+      { q: "What do I get?", a: `One 15-page PDF in ${k.letter ? "US Letter" : "A4"} size. Print the pages you need, as many times as you need, for your own child or your own classroom.` },
       { q: "What do I need to print it?", a: "A printer, card stock or paper, scissors, and a laminator or clear sticky film. Velcro dots help the tokens stick to the board and the reward cards." },
-      { q: "I use US Letter paper. Will it work?", a: "Yes. Choose “fit to page” in your print settings. The pages are A4, so there will be a small margin at the top and bottom." },
+      k.letter
+        ? { q: "I use A4 paper. Will it work?", a: "Yes. Choose “fit to page” in your print settings. The pages are US Letter, so there will be a small margin at the sides." }
+        : { q: "I use US Letter paper. Will it work?", a: "Yes. Choose “fit to page” in your print settings. The pages are A4, so there will be a small margin at the top and bottom." },
       { q: "Is this a therapy or treatment plan?", a: "No. It is an educational resource to support routines and motivation at home or school. It does not replace advice from a doctor or therapist." },
       { q: "What does the licence cover?", a: "A single-user licence: one family, one teacher or one therapist. Please do not resell or share the file." },
       { q: "How do I get my file?", a: "After checkout you get a secure download link on the page. Nothing is shipped. You print it yourself." },

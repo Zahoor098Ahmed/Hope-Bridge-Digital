@@ -8,6 +8,8 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/Shop";
 import { Reveal } from "@/components/Reveal";
 import { detailsOf } from "@/lib/products";
+import { JsonLd } from "@/components/JsonLd";
+import { siteUrl } from "@/lib/site";
 import { getCatalog, publicProduct } from "@/lib/server/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -19,11 +21,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getCatalog()).find((x) => x.id === slug && x.active);
   if (!p) return {};
-  return { title: p.title, description: p.blurb, openGraph: { title: `${p.title} | Hope Bridge Digital`, description: p.blurb } };
+  return { title: p.title, description: p.blurb, alternates: { canonical: `/shop/${p.id}` }, openGraph: { title: `${p.title} | Hope Bridge Digital`, description: p.blurb, url: `/shop/${p.id}`, type: "website", ...(p.image ? { images: [p.image] } : {}) }, twitter: { card: "summary_large_image", title: p.title, description: p.blurb } };
 }
 
 const steps = [
-  ["Pick your store", "Choose Etsy, Gumroad or Teachers Pay Teachers and add the product to your cart."],
+  ["Pick your store", "Choose Etsy, Gumroad, Payhip or Teachers Pay Teachers and add the product to your cart."],
   ["Download instantly", "Checkout on the store. Your files arrive straight away, no waiting."],
   ["Print and start", "Print at home or school, follow the quick-start guide and begin."],
 ];
@@ -43,8 +45,21 @@ export default async function ProductPage({ params }: Props) {
   const d = detailsOf(p);
   const related = all.map(publicProduct).filter((x) => x.id !== p.id && (x.type === p.type || x.featured)).slice(0, 4);
 
+  const img = p.image ? (p.image.startsWith("http") ? p.image : `${siteUrl}${p.image}`) : undefined;
   return (
     <div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: p.title,
+          description: p.blurb,
+          url: `${siteUrl}/shop/${p.id}`,
+          ...(img ? { image: img } : {}),
+          brand: { "@type": "Brand", name: "Hope Bridge Digital" },
+          offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", url: `${siteUrl}/shop/${p.id}` },
+        }}
+      />
       <section className="relative isolate overflow-hidden bg-bg bg-grid-kid pt-32 pb-16 sm:pt-36 lg:pb-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -top-40 right-0 size-[560px] rounded-full opacity-40 blur-[120px]" style={{ background: p.bg }} />
@@ -117,7 +132,7 @@ export default async function ProductPage({ params }: Props) {
                 <Reveal key={n} delay={i * 90}>
                   <li className="relative h-full overflow-hidden rounded-[26px] border-2 border-[#10201f] bg-white shadow-[4px_4px_0_#10201f]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/shop/${p.id}/${idx}.jpg`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full border-b-2 border-[#10201f] object-cover object-top" />
+                    <img src={`/shop/${p.id}/${idx}.jpg?v=3`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full border-b-2 border-[#10201f] object-cover object-top" />
                     <div className="p-5" style={{ background: tints[i] }}>
                       <h3 className="flex items-center gap-2.5 font-display text-xl"><span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] text-base text-white">{n}</span>{t}</h3>
                       <p className="mt-1 font-medium text-[#1b3b3f]">{x}</p>
@@ -139,7 +154,7 @@ export default async function ProductPage({ params }: Props) {
                 <Reveal key={n} delay={i * 90}>
                   <li className="relative h-full overflow-hidden rounded-[26px] border-2 border-[#10201f] bg-white shadow-[4px_4px_0_#10201f]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/shop/${p.id}/${idx}.jpg`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[1263/893] w-full border-b-2 border-[#10201f] object-cover" />
+                    <img src={`/shop/${p.id}/${idx}.jpg?v=3`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[1263/893] w-full border-b-2 border-[#10201f] object-cover" />
                     <div className="p-5" style={{ background: tints[i] }}>
                       <h3 className="flex items-center gap-2.5 font-display text-xl"><span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] text-base text-white">{n}</span>{t}</h3>
                       <p className="mt-1 font-medium text-[#1b3b3f]">{x}</p>

@@ -112,15 +112,26 @@ export function CheckoutView() {
 
   return (
     <div>
-      <ol aria-label="Checkout progress" className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-extrabold">
+      <ol aria-label="Checkout progress" className="mx-auto mb-10 flex w-full max-w-[640px] items-center">
         {steps.map((s, i) => {
           const n = i + 1, done = n < stage, on = n === stage;
           return (
-            <li key={s} className="flex items-center gap-3" aria-current={on ? "step" : undefined}>
-              <span className={`flex items-center gap-2 rounded-full border-2 border-[#10201f] px-3.5 py-1.5 ${done ? "bg-[#7dffd0]" : on ? "bg-[#ffe45e] shadow-[3px_3px_0_#10201f]" : "bg-white opacity-60"}`}>
-                {done ? <Check size={14} strokeWidth={3.5} /> : <span>{n}</span>} {s}
+            <li key={s} aria-current={on ? "step" : undefined} className={`flex items-center ${i < steps.length - 1 ? "flex-1" : ""}`}>
+              <span className="flex items-center gap-2.5">
+                <span
+                  className={`grid size-10 shrink-0 place-items-center rounded-full border-2 border-[#10201f] font-display text-lg text-[#10201f] transition-all duration-500 ${
+                    done ? "bg-[#7dffd0]" : on ? "scale-110 bg-[#ffe45e] shadow-[3px_3px_0_#10201f]" : "bg-white"
+                  }`}
+                >
+                  {done ? <Check size={18} strokeWidth={3.5} /> : n}
+                </span>
+                <span className={`text-sm font-extrabold sm:text-base ${on ? "text-ink" : done ? "text-ink" : "text-muted"} ${on ? "" : "max-sm:hidden"}`}>{s}</span>
               </span>
-              {i < steps.length - 1 && <span aria-hidden="true" className="hidden h-0.5 w-6 bg-[#10201f]/30 sm:block" />}
+              {i < steps.length - 1 && (
+                <span aria-hidden="true" className="relative mx-3 h-1.5 flex-1 overflow-hidden rounded-full bg-line sm:mx-4">
+                  <span className={`absolute inset-y-0 left-0 rounded-full bg-[#18a57b] transition-all duration-700 ${n < stage ? "w-full" : "w-0"}`} />
+                </span>
+              )}
             </li>
           );
         })}

@@ -6,7 +6,7 @@ import { ChromeGate } from "@/components/ChromeGate";
 import { CartProvider } from "@/components/CartProvider";
 import { Footer } from "@/components/Footer";
 import { MovieLoader } from "@/components/MovieLoader";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Lilita One (playful, chunky kids display) for headings; Nunito (rounded humanist sans) for reading and UI.
@@ -14,6 +14,8 @@ const lilita = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font
 const nunito = Nunito({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-nunito" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title: {
     default: `${site.name} | Apps for autistic children and their families`,
     template: `%s | ${site.name}`,
@@ -25,7 +27,11 @@ export const metadata: Metadata = {
     description: site.description,
     type: "website",
     siteName: site.name,
+    url: "/",
+    locale: "en_US",
   },
+  twitter: { card: "summary_large_image", title: site.name, description: site.description },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };
 
 export const viewport: Viewport = {
@@ -40,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Apply calm mode and saved theme before paint so there is no flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("hb-calm")==="true")document.documentElement.dataset.calm="true";var t=localStorage.getItem("hb-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`,
+            __html: `try{if(localStorage.getItem("hb-calm")==="true")document.documentElement.dataset.calm="true";var q=new URLSearchParams(location.search).get("theme");if(q==="dark"||q==="light")localStorage.setItem("hb-theme",q);var t=localStorage.getItem("hb-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`,
           }}
         />
         <noscript><style>{".hl,.hi,.sun-rise{opacity:1!important}"}</style></noscript>

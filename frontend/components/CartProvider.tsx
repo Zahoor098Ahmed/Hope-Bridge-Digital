@@ -123,11 +123,11 @@ function CartDrawer() {
       <aside
         role="dialog"
         aria-label="Your cart"
-        className={`absolute top-0 right-0 flex h-full w-full max-w-[440px] min-w-0 overflow-hidden flex-col border-l-2 border-[#10201f] bg-[#fffdf5] text-[#10201f] shadow-[-8px_0_0_rgba(16,32,31,0.15)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
+        className={`hb-cart absolute top-0 right-0 flex h-full w-full max-w-[440px] min-w-0 overflow-hidden flex-col border-l-2 border-[#10201f] bg-[#fffdf5] text-[#10201f] shadow-[-8px_0_0_rgba(16,32,31,0.15)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
       >
-        <header className="flex items-center justify-between border-b-2 border-[#10201f] bg-[#fdeeb4] px-5 py-4">
+        <header className="hb-cart-head flex items-center justify-between border-b-2 border-[#10201f] bg-[#fdeeb4] px-5 py-4">
           <h2 className="font-display text-2xl">Your cart</h2>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close cart" className="grid size-10 cursor-pointer place-items-center rounded-full border-2 border-[#10201f] bg-white transition hover:rotate-90">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close cart" className="hb-cart-btn grid size-10 cursor-pointer place-items-center rounded-full border-2 border-[#10201f] bg-white transition hover:rotate-90">
             <X size={18} />
           </button>
         </header>
@@ -150,7 +150,7 @@ function CartDrawer() {
                   </h3>
                   <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
                     {rows.map(({ p, platform }) => (
-                      <li key={p.id + platform} className="flex items-center gap-3 rounded-2xl border-2 border-[#10201f] p-3 shadow-[3px_3px_0_#10201f]" style={{ background: p.bg }}>
+                      <li key={p.id + platform} className="hb-cart-row flex items-center gap-3 rounded-2xl border-2 border-[#10201f] p-3 shadow-[3px_3px_0_#10201f]" style={{ background: p.bg, ["--row" as string]: p.bg }}>
                         <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-[#10201f] bg-white text-2xl">
                           {p.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -161,7 +161,7 @@ function CartDrawer() {
                           <span className="block truncate font-display text-[1.02rem] leading-tight">{p.title}</span>
                           <span className="text-xs font-bold text-[#1b3b3f]">{p.type} · {money(p.price)}</span>
                         </span>
-                        <button type="button" onClick={() => remove(p.id, platform)} aria-label={`Remove ${p.title}`} className="grid size-8 cursor-pointer place-items-center rounded-full border-2 border-[#10201f] bg-white transition hover:bg-[#ff6b4a] hover:text-white">
+                        <button type="button" onClick={() => remove(p.id, platform)} aria-label={`Remove ${p.title}`} className="hb-cart-btn grid size-8 cursor-pointer place-items-center rounded-full border-2 border-[#10201f] bg-white transition hover:bg-[#ff6b4a] hover:text-white">
                           <Trash2 size={14} />
                         </button>
                       </li>
@@ -186,7 +186,7 @@ function CartDrawer() {
         </div>
 
         {!!items.length && (
-          <footer className="border-t-2 border-[#10201f] bg-white p-5">
+          <footer className="hb-cart-foot border-t-2 border-[#10201f] bg-white p-5">
             <div className="mb-2 flex items-center justify-between font-display text-xl">
               <span>Total</span>
               <span>{money(total)}</span>

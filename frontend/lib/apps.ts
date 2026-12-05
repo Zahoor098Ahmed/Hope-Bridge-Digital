@@ -13,7 +13,7 @@ export type Comparison = {
 export type Faq = { q: string; a: string };
 
 export type AppInfo = {
-  slug: "angel-talk" | "bloomlearn" | "bloom-focus" | "nexia-bridge";
+  slug: "angel-talk" | "bloomlearn" | "bloom-focus" | "nexia-bridge" | "angel-artic" | "spell-pals" | "kids-learning";
   name: string;
   emoji: string;
   accent: string;
@@ -555,6 +555,384 @@ export const apps: AppInfo[] = [
     disclaimer:
       "Nexia Bridge supports therapy and education teams. It does not diagnose or treat any condition.",
     taglines: ["One child. One team. One shared picture.", "Every professional, one shared picture of the child."],
+  },
+  {
+    slug: "angel-artic",
+    name: "Angel Artic",
+    emoji: "😇",
+    accent: "#ff6b57",
+    tagline: "Speak. Play. Shine.",
+    category: "Speech sound practice",
+    summary:
+      "Gentle speech sound practice for children aged 3 to 8, with a five-minute daily routine that parents can follow and share with a therapist.",
+    intro:
+      "Angel Artic helps children practise speech sounds in a calm, playful way. Every step is led by pictures and a clear voice, so a child does not need to read. It is free, has no ads and no child accounts, works offline, and keeps recordings on your device.",
+    platforms: ["Android", "iOS"],
+    languages: ["English", "العربية", "اردو", "Español"],
+    highlights: [
+      "A ladder from sound to story, so a child is never pushed too far",
+      "Watch-the-mouth guide for lips, teeth and tongue",
+      "Gentle feedback: silence never earns a score and effort is always praised",
+      "Free, no ads, no child accounts, works offline",
+    ],
+    audience: [
+      { who: "Children with speech sound delays", how: "Small steps from a single sound up to a story, practised at the start, middle and end of words." },
+      { who: "Childhood apraxia of speech", how: "A clear voice, a slow option and a mouth guide for repeating tricky sounds, a little every day." },
+      { who: "Down syndrome or autism", how: "Predictable steps, calm rewards that do not overstimulate, and picture-led screens with no reading needed." },
+      { who: "Any child with tricky sounds", how: "Early sounds like /p/, /b/ and /m/ through later ones like /s/, /r/, /th/ and /ch/." },
+      { who: "Parents & families", how: "A five-minute routine, a daily mission and a clear view of progress in the Parents tab." },
+      { who: "Speech-language pathologists", how: "Custom words, before-and-after recordings and a PDF report to review between sessions." },
+    ],
+    features: [
+      {
+        icon: "Layers",
+        title: "The practice ladder",
+        items: [
+          "Sounds grouped from early (/p/, /b/, /m/, /t/, /d/, /n/, /h/, /w/) to later (/s/, /r/, /th/, /ch/)",
+          "Sound → Syllables → Words → Phrases → Sentences → Story",
+          "Each word practised at the start, middle and end",
+          "The target sound is highlighted, like the s in sun",
+          "One big Continue button returns to where the child stopped",
+        ],
+      },
+      {
+        icon: "Mic",
+        title: "Listen, watch, then say it",
+        items: [
+          "Listen: a clear voice says the word, with a slow option",
+          "Watch the mouth: an animation shows lips, teeth and tongue",
+          "Simple cues such as “Teeth close together”, “Voice OFF” and “Air goes out the mouth”",
+          "My Turn: the child taps the microphone and says the word",
+        ],
+      },
+      {
+        icon: "Heart",
+        title: "Gentle feedback",
+        items: [
+          "Checks the child actually made a sound first",
+          "Silence never earns a score",
+          "A quiet or short try gets a kind “try again”, never a bad mark",
+          "A child can never lose progress: XP is never spent or lost",
+        ],
+      },
+      {
+        icon: "Trophy",
+        title: "Play and rewards",
+        items: [
+          "Stars, stickers and a daily mission",
+          "An adventure map (Sunny Meadow, Rainbow River and more) that opens as words are mastered",
+          "Calm rewards that do not overstimulate",
+        ],
+      },
+      {
+        icon: "MessageCircle",
+        title: "Talk with pictures",
+        items: [
+          "A Talk board for when a child needs a voice right now",
+          "Tap pictures (I + want + drink) and press Speak",
+          "Core words, actions, feelings and food",
+          "English and Arabic voices",
+        ],
+      },
+      {
+        icon: "ShieldCheck",
+        title: "Private by design",
+        items: [
+          "No ads, no tracking, no chat, no child accounts",
+          "Recordings and scores stay on the device",
+          "Parental gate for any link that leaves the app",
+          "Free, with no purchases and no subscription",
+        ],
+      },
+    ],
+    steps: [
+      { title: "Pick a sound", text: "Choose a sound, or press Continue to go back to where the child stopped." },
+      { title: "Listen and watch", text: "Hear the word, then watch the mouth guide to see where lips, teeth and tongue go." },
+      { title: "Say it and shine", text: "Tap the microphone, say the word and collect stars. Five minutes a day is enough." },
+    ],
+    comparisonTitle: "For parents and therapists",
+    comparison: {
+      columns: ["You can", "How it helps"],
+      rows: [
+        ["See accuracy for the last 14 days", "Spot progress and tricky days at a glance"],
+        ["See mastery per sound", "Know which sounds are new, improving or secure"],
+        ["See tries where no sound was heard", "Tell low effort apart from real mistakes"],
+        ["Add custom words with your own photo and voice", "Practise the words that matter at home, in a familiar voice"],
+        ["Compare before and after recordings", "Hear the difference over time"],
+        ["Export a PDF report", "Share it with your speech-language pathologist"],
+        ["Follow an age plan", "Content for ages 3–4, 5–6 and 7–8"],
+      ],
+      note: "The Parents tab is behind a PIN, so children never see it.",
+    },
+    why: [
+      { title: "Small steps, never too hard", text: "The ladder moves from a single sound to a story, one gentle step at a time." },
+      { title: "No reading needed", text: "Pictures and a clear voice lead every step." },
+      { title: "Honest feedback", text: "Silence never earns a score, and effort is always praised." },
+      { title: "Private by design", text: "No ads, no tracking and no child accounts. Recordings stay on the device." },
+      { title: "Works offline", text: "Practise at home, in the car or at the clinic." },
+      { title: "Completely free", text: "No purchases and no subscription." },
+    ],
+    faq: [
+      { q: "What ages is it for?", a: "Children aged 3 to 8. The age plan offers content for ages 3–4, 5–6 and 7–8." },
+      { q: "Does my child need to read?", a: "No. Every step is led by pictures and a clear voice." },
+      { q: "Is it free?", a: "Yes. There are no ads, purchases or subscription." },
+      { q: "Where do the recordings go?", a: "Recordings and scores stay on your device. There are no child accounts." },
+      { q: "Can I share progress with a therapist?", a: "Yes. The Parents tab, behind a PIN, can export a PDF report for your speech-language pathologist." },
+      { q: "Which languages does it support?", a: "Screens are available in English, Arabic, Urdu and Spanish." },
+    ],
+    disclaimer:
+      "Angel Artic is a practice tool. It is not a diagnosis and does not replace a speech-language pathologist.",
+    taglines: ["Speak. Play. Shine.", "Five calm minutes of sound practice, every day."],
+  },
+  {
+    slug: "spell-pals",
+    name: "Spell Pals",
+    emoji: "🔤",
+    accent: "#3d7bf0",
+    tagline: "Fun spelling and reading for ages 4 to 9.",
+    category: "Spelling & reading",
+    summary:
+      "Fun spelling and reading for children aged 4 to 9, with two friendly guides, 7 games and 30 picture stories. No ads, no accounts, no tracking.",
+    intro:
+      "Spell Pals helps children learn to spell and read with two friendly guides, Leo the lion and Bella the bunny. Parents enter their child's name and age once, and the app picks the right words and keeps adjusting as the child improves.",
+    platforms: ["Android", "iOS"],
+    languages: ["English"],
+    highlights: [
+      "7 spelling games with 332 words, each with a picture",
+      "30 read-aloud picture stories, including a personal story that stars your child",
+      "An adventure map with 5 worlds, stars and stickers",
+      "No ads, no accounts, no tracking, no timers, works offline",
+    ],
+    audience: [
+      { who: "Children aged 4 to 9", how: "Five levels from short 3-letter words to long words like “elephant” and “strawberry”, picked by age." },
+      { who: "Early readers", how: "Read-aloud stories where each word lights up as it is read, and any word can be tapped to hear it." },
+      { who: "Children who need extra practice", how: "Tricky words come back in later games, with a hint and a gentle “Try again”, never a penalty." },
+      { who: "Parents & families", how: "A PIN-protected area with a weekly summary, Star Words for your own words, and level control." },
+      { who: "Teachers & tutors", how: "A steady, level-based word programme with picture support that children can use on their own." },
+    ],
+    features: [
+      {
+        icon: "Layers",
+        title: "Made for your child's level",
+        items: [
+          "A short set-up: name, age (4–9), buddy and daily goal",
+          "Five levels, from Seedling to Spelling Champion",
+          "Auto-level: 80% or better over the last 8 answers moves up, 40% or worse moves down",
+          "Never drifts more than one level from the starting level for their age",
+          "Grown-ups can turn auto-level off and set the level by hand",
+        ],
+      },
+      {
+        icon: "Puzzle",
+        title: "7 games",
+        items: [
+          "Spell the Word: tap the letters in order",
+          "Pick the Letter, Sound Out and Fill the Vowel",
+          "Match the Picture and Rhyme Time",
+          "Memory Match: flip the cards and find the pairs",
+          "Games get harder with the level: more choices, decoy letters, fewer hints",
+        ],
+      },
+      {
+        icon: "BookOpen",
+        title: "30 picture stories",
+        items: [
+          "6 stories per level: 5 written stories and 1 personal story",
+          "A picture on every page",
+          "Read to me: each word lights up as it is read",
+          "2–3 questions per story with picture answers, earning 1–3 stars",
+          "Words a child taps or misses feed back into the spelling games",
+        ],
+      },
+      {
+        icon: "Trophy",
+        title: "Adventure map & rewards",
+        items: [
+          "5 worlds, one per level, from Seedling Valley to Master Odyssey",
+          "Characters such as Benny Bunny, Pippin Duckling and Rosie Fox, with boss stages",
+          "Every stage opens the next one",
+          "Stars and stickers collected across games and stories",
+        ],
+      },
+      {
+        icon: "Heart",
+        title: "Kind by design",
+        items: [
+          "Happy sounds and a friendly voice cheer every right answer",
+          "Wrong answers get a gentle “Try again!” and a hint",
+          "No timers and no penalties",
+          "Bedtime mode with a soft lavender look",
+        ],
+      },
+      {
+        icon: "ShieldCheck",
+        title: "Grown-ups area & privacy",
+        items: [
+          "PIN-protected weekly summary, Star Words and settings",
+          "No ads, no accounts or sign-in, no tracking",
+          "Progress stays on the device",
+          "No camera, microphone or location access, and it works offline",
+        ],
+      },
+    ],
+    steps: [
+      { title: "Set up once", text: "Enter your child's name and age, then pick a buddy and a daily goal." },
+      { title: "Play and read", text: "Spell, match and rhyme in 7 games, or read a picture story together." },
+      { title: "Watch them grow", text: "Words get harder as your child improves, and the adventure map opens stage by stage." },
+    ],
+    comparisonTitle: "Spell Pals at a glance",
+    comparison: {
+      columns: ["", "What you get"],
+      rows: [
+        ["Ages", "4–9"],
+        ["Games", "7"],
+        ["Picture stories", "30"],
+        ["Words, each with a picture", "332"],
+        ["Levels", "5, from Seedling to Spelling Champion"],
+        ["Ads, accounts and tracking", "None. Progress stays on the device"],
+      ],
+      note: "Built with Expo and React Native for Android, iPhone and the web.",
+    },
+    why: [
+      { title: "Right level, automatically", text: "Age sets the start, and the app keeps adjusting as your child improves." },
+      { title: "Tricky words come back", text: "Words a child gets wrong return in later games until they stick." },
+      { title: "Stories that star your child", text: "Each level has a personal story with your child and their buddy." },
+      { title: "No pressure", text: "No timers, no penalties, and a kind hint after every wrong answer." },
+      { title: "Private by design", text: "No ads, no accounts and no tracking. Nothing leaves the device." },
+      { title: "Works offline", text: "Practise at home, in the car or on holiday." },
+    ],
+    faq: [
+      { q: "What ages is it for?", a: "Children aged 4 to 9. The age you enter sets the starting level." },
+      { q: "Does it need an account?", a: "No. There are no accounts or sign-in, and progress stays on the device." },
+      { q: "Does it have ads or timers?", a: "No ads and no timers. Wrong answers get a gentle hint, never a penalty." },
+      { q: "Can I add my own words?", a: "Yes. In the PIN-protected grown-ups area, Star Words lets parents add their own words." },
+      { q: "Does it work offline?", a: "Yes. It works without an internet connection." },
+    ],
+    taglines: ["Spell it. Read it. Love it.", "Two friendly guides, 7 games and 30 stories."],
+  },
+  {
+    slug: "kids-learning",
+    name: "Kids Learning App",
+    emoji: "🦉",
+    accent: "#6d5de8",
+    tagline: "English, Maths and Science through friendly games.",
+    category: "School subjects · Years 1–6",
+    summary:
+      "English, Maths and Science through four friendly games and a Daily Mission, for children in Years 1 to 6. Every question can be read aloud, with no ads, chat, accounts or tracking.",
+    intro:
+      "Kids Learning App turns school subjects into short, friendly games. Children pick a buddy, choose an island for English, Maths or Science, and play. Every question can be read aloud, stars and coins are only ever earned, and progress stays on the device.",
+    platforms: ["Android", "iOS"],
+    languages: ["English"],
+    highlights: [
+      "3 subjects across 6 school years, Year 1 to Year 6 (ages 5 to 11)",
+      "4 games plus a Daily Mission, with a Hear it button on every question",
+      "60+ buddy characters, 8 favourites, or make your own",
+      "No ads, chat, accounts or tracking, and it works offline",
+    ],
+    audience: [
+      { who: "Children in Years 1 to 6", how: "Questions match the school year, from sounds and counting in Year 1 to fractions, ratio and algebra in Year 6." },
+      { who: "Early and reluctant readers", how: "Every question can be read aloud, and an Example button shows a real-life picture without giving the answer away." },
+      { who: "Children who dislike pressure", how: "No timers and no fail screens. Stars, coins and stickers are only earned, never lost." },
+      { who: "Parents & families", how: "A PIN-protected area with progress by subject and a “practise tonight” tip." },
+      { who: "Teachers & tutors", how: "Add custom questions with optional pictures, and check the answer logs." },
+    ],
+    features: [
+      {
+        icon: "BookOpen",
+        title: "English, Maths & Science",
+        items: [
+          "Three islands, one for each subject, with progress on each",
+          "Year 1 starts with sounds and counting",
+          "Year 6 reaches fractions, ratio, algebra, evolution and the circulatory system",
+          "Textbook-style pictures and step-by-step Maths visuals",
+        ],
+      },
+      {
+        icon: "Puzzle",
+        title: "Four games and a Daily Mission",
+        items: [
+          "Balloon Pop: tap the balloon with the right answer",
+          "Rescue Quiz: answer to free your buddy, step by step",
+          "Match It: match each picture or word to its answer",
+          "Quick Quiz: six questions, four big answers",
+          "Daily Mission: six questions mixing English, Maths and Science",
+        ],
+      },
+      {
+        icon: "Mic",
+        title: "Read aloud & examples",
+        items: [
+          "A Hear it button on every question",
+          "An Example button with a real-life picture and a short “why”",
+          "The example never gives the answer away",
+        ],
+      },
+      {
+        icon: "Trophy",
+        title: "Gentle rewards",
+        items: [
+          "Stars, coins and 12 stickers to collect",
+          "A daily streak to build a habit",
+          "Rewards are only earned, never lost",
+          "Gentle encouragement on wrong answers",
+        ],
+      },
+      {
+        icon: "Users",
+        title: "Pick a buddy",
+        items: [
+          "60+ buddy characters in six groups",
+          "Animals, super heroes, fantasy, space and robots, helpers, dinosaurs and dragons",
+          "8 favourites, or make your own",
+          "Light and dark themes",
+        ],
+      },
+      {
+        icon: "ShieldCheck",
+        title: "Grown-ups area & privacy",
+        items: [
+          "A 4-digit PIN protects progress, custom questions, Change player and Reset",
+          "Add custom questions with optional pictures from the photo library",
+          "No ads, chat, accounts or tracking",
+          "Progress, profile and custom questions stay on the device",
+        ],
+      },
+    ],
+    steps: [
+      { title: "Tap Play now", text: "Jump straight in with no name and no waiting, or save a player profile and a parent PIN." },
+      { title: "Pick an island", text: "Choose English, Maths or Science, or start the Daily Mission." },
+      { title: "Play and collect", text: "Earn stars, coins and stickers, and meet your buddy along the way." },
+    ],
+    comparisonTitle: "Kids Learning App at a glance",
+    comparison: {
+      columns: ["", "What you get"],
+      rows: [
+        ["Subjects", "English, Maths and Science"],
+        ["School years", "6, from Year 1 to Year 6 (ages 5 to 11)"],
+        ["Games", "4, plus a Daily Mission"],
+        ["Buddy characters", "60+, or make your own"],
+        ["Rewards", "Stars, coins and 12 stickers, never lost"],
+        ["Ads, chat, accounts and tracking", "None. Progress stays on the device"],
+      ],
+      note: "Works offline, with light and dark themes.",
+    },
+    why: [
+      { title: "Matched to the school year", text: "Questions follow each year, from sounds and counting to ratio and algebra." },
+      { title: "Read aloud", text: "Every question has a Hear it button, so reading is never a barrier." },
+      { title: "No pressure", text: "No timers and no fail screens. Rewards are only ever earned." },
+      { title: "Makes learning feel like play", text: "Four games, a Daily Mission and a buddy to look after." },
+      { title: "Parents stay in the loop", text: "Progress by subject, a practise-tonight tip and custom questions." },
+      { title: "Private by design", text: "No ads, chat, accounts or tracking. Data stays on the device." },
+    ],
+    faq: [
+      { q: "What ages and years is it for?", a: "Children in Years 1 to 6, roughly ages 5 to 11." },
+      { q: "Do children need an account?", a: "No. Tap Play now to start straight away. A player profile with a name and buddy is optional." },
+      { q: "Can questions be read aloud?", a: "Yes. Every question has a Hear it button." },
+      { q: "Is there a timer or a fail screen?", a: "No. Stars, coins and stickers are only earned, never lost." },
+      { q: "Where is progress stored?", a: "On the device only. Parents can delete it with Parent, then Reset, or by uninstalling." },
+      { q: "Can I add my own questions?", a: "Yes. In the PIN-protected Parent area you can add custom questions with optional pictures." },
+    ],
+    taglines: ["Learn it. Play it. Love it.", "Three subjects, four games, one friendly buddy."],
   },
 ];
 

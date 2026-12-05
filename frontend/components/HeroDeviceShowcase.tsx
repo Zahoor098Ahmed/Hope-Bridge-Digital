@@ -62,13 +62,34 @@ export function HeroDeviceShowcase() {
     let target = 0;
     let raf = 0;
 
+    // The sun may rise only as far as the hero buttons, on every screen size.
+    // btnTop = how far above the stage the buttons sit (px, negative).
+    let btnTop = -170;
+    // After the intro sunset the sun is parked low; from then on scrolling raises and lowers it.
+    let settled = false;
+    const measure = () => {
+      const sun = sunRef.current;
+      const stage = sun?.parentElement?.parentElement;
+      const cta = document.querySelector<HTMLElement>(".hi-cta");
+      if (!sun || !stage || !cta) return;
+      const t = cta.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+      // The buttons animate in; ignore a reading taken while they are still shifted.
+      if (Number.isFinite(t) && t < 0) btnTop = t;
+    };
+
     const applyTransforms = (p: number) => {
-      const sunY = 40 - p * 10; // 40% -> 30%, the sun stops rising here: at rest the sun reaches up behind the headline, then climbs on scroll
-      const sunScale = 0.94 + p * 0.16; // 0.94 -> 1.10
-      const phonesY = -p * 18; // 0px -> -18px
-      if (sunRef.current) {
-        sunRef.current.style.transform = `translateX(-50%) translateY(${sunY}%) scale(${sunScale})`;
+      const sun = sunRef.current;
+      const stage = sun?.parentElement?.parentElement;
+      if (sun && stage) {
+        // Rim of the sun: starts a little below the buttons, ends just above them (never higher).
+        // Once the intro has finished it rests low (34% of the stage, same as the end of the sunset)
+        // and scrolling down lifts it all the way up to the buttons.
+        const parked = settled ? (1 - p) * 0.34 * stage.offsetHeight : 0;
+        const rimTop = btnTop - 28 + (1 - p) * 40 + parked;
+        const ty = rimTop - (stage.offsetHeight - sun.offsetHeight);
+        sun.style.transform = `translateX(-50%) translateY(${ty}px)`;
       }
+      const phonesY = -p * 18; // 0px -> -18px
       if (phonesRef.current) {
         phonesRef.current.style.transform = `translateY(${phonesY}px)`;
       }
@@ -97,14 +118,32 @@ export function HeroDeviceShowcase() {
         }
         return;
       }
-      target = Math.min(1, Math.max(0, window.scrollY / 480));
+      target = Math.min(1, Math.max(0, window.scrollY / 520));
       if (!raf) raf = window.requestAnimationFrame(tick);
     };
 
+    const remeasure = () => { measure(); applyTransforms(current); };
+    const wrap = sunRef.current?.parentElement ?? null;
+    const onIntroEnd = (e: AnimationEvent) => {
+      if (e.animationName !== "sun-rise" || !wrap) return;
+      // Hand the parked position over to the scroll code without a visible jump.
+      settled = true;
+      wrap.style.animation = "sun-breathe 6s ease-in-out infinite";
+      wrap.style.transform = "none";
+      wrap.style.opacity = "1";
+      applyTransforms(current);
+    };
+    wrap?.addEventListener("animationend", onIntroEnd);
+    measure();
     syncTarget();
+    const late = window.setTimeout(remeasure, 4500);
+    window.addEventListener("resize", remeasure);
     window.addEventListener("scroll", syncTarget, { passive: true });
     window.addEventListener("hb-calm-toggle", syncTarget);
     return () => {
+      window.clearTimeout(late);
+      wrap?.removeEventListener("animationend", onIntroEnd);
+      window.removeEventListener("resize", remeasure);
       window.removeEventListener("scroll", syncTarget);
       window.removeEventListener("hb-calm-toggle", syncTarget);
       if (raf) window.cancelAnimationFrame(raf);
@@ -148,7 +187,7 @@ export function HeroDeviceShowcase() {
           ref={sunRef}
           aria-hidden="true"
           style={{
-            transform: "translateX(-50%) translateY(40%) scale(0.94)",
+            transform: "translateX(-50%) translateY(45%)",
           }}
           className="pointer-events-none absolute bottom-0 left-1/2 -z-10 aspect-square w-[130%] max-w-[2000px] rounded-full border-2 border-[#fff3a8]/85 bg-linear-to-b from-[#ffe45e]/92 via-[#ff9e64]/82 to-[#ff6b4a]/65 will-change-transform"
         >

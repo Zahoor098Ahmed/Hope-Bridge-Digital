@@ -12,6 +12,9 @@ export const storeLinks: Record<AppInfo["slug"], Partial<Record<Store, string>>>
   bloomlearn: { appStore: "", googlePlay: "" },
   "bloom-focus": { appStore: "", googlePlay: "" },
   "nexia-bridge": { appStore: "", googlePlay: "" },
+  "angel-artic": { appStore: "", googlePlay: "" },
+  "spell-pals": { appStore: "", googlePlay: "" },
+  "kids-learning": { appStore: "", googlePlay: "" },
 };
 
 const platformToStore: Record<string, Store> = { iOS: "appStore", Android: "googlePlay" };

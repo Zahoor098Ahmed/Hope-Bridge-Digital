@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Globe, HeartHandshake, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Globe, HeartHandshake, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { apps } from "@/lib/apps";
 import { site } from "@/lib/site";
 import { Brand } from "./Brand";
@@ -118,19 +118,18 @@ export function Footer() {
           ))}
         </div>
 
-        {/* Legal, credits & bottom bar */}
-        <div className="grid gap-3 border-t border-white/10 py-7 text-[0.8rem] leading-relaxed text-white/50">
-          <p>
-            Our apps support communication, learning and therapy practice. They are not medical devices and do not diagnose or
-            treat any condition. Always follow the guidance of your child&apos;s healthcare professional.
-          </p>
-          <p>Credits: ARASAAC pictograms (CC BY-NC-SA) · OpenSymbols · Global Digital Library · Microsoft Fluent Emoji 3D (MIT licence).</p>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-white/65">
-            <p>© {new Date().getFullYear()} {site.name}. Made with care for every child.</p>
-            <a href="#main" className="font-bold text-white/75 no-underline transition hover:text-[#ffe45e]">
-              Back to top ↑
-            </a>
-          </div>
+        {/* Bottom bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-7 text-[0.84rem] text-white/65">
+          <p>© {new Date().getFullYear()} {site.name}. Made with care for every child.</p>
+          <a
+            href="#main"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.08] px-4 py-2 text-xs font-extrabold tracking-wide text-white no-underline backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ffe45e]/80 hover:bg-[#ffe45e] hover:text-[#1b3b3f] hover:shadow-[0_10px_24px_-6px_rgba(255,228,94,0.45)] active:scale-95"
+          >
+            <span>Back to top</span>
+            <span className="grid size-5 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:bg-[#1b3b3f]/10">
+              <ArrowUp size={12} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+          </a>
         </div>
       </Container>
 

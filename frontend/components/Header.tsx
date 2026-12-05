@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, HeartHandshake, Menu, Moon, Sprout, Sun, Target, Volume2, X } from "lucide-react";
+import { ChevronDown, GraduationCap, HeartHandshake, Menu, Mic, SpellCheck, Moon, Sprout, Sun, Target, Volume2, X } from "lucide-react";
 import { Brand } from "./Brand";
 import { CartButton } from "./CartProvider";
 import { ArrowChip, buttonClass, cx } from "./ui";
@@ -13,6 +13,9 @@ const appItems = [
   { href: "/apps/bloomlearn", label: "BloomLearn", text: "Video chapter lessons", icon: Sprout, accent: "#18a57b" },
   { href: "/apps/bloom-focus", label: "Bloom Focus", text: "Attention & focus games", icon: Target, accent: "#f08a24" },
   { href: "/apps/nexia-bridge", label: "Nexia Bridge", text: "One shared care team", icon: HeartHandshake, accent: "#4b52d6" },
+  { href: "/apps/angel-artic", label: "Angel Artic", text: "Speech sound practice", icon: Mic, accent: "#ff6b57" },
+  { href: "/apps/spell-pals", label: "Spell Pals", text: "Spelling & reading", icon: SpellCheck, accent: "#3d7bf0" },
+  { href: "/apps/kids-learning", label: "Kids Learning App", text: "English, Maths & Science", icon: GraduationCap, accent: "#6d5de8" },
 ];
 
 // Top-level tabs: the first one opens the Apps dropdown, the rest are sections of the landing page.
@@ -61,7 +64,10 @@ export function Header() {
     // Measure against the list itself (each tab sits in a positioned <li>, so offsetLeft would be wrong).
     const a = el.getBoundingClientRect();
     const b = list.getBoundingClientRect();
-    setPill({ left: a.left - b.left, width: a.width, opacity: 1 });
+    // The page is scaled with CSS zoom on 1280-1399px screens; bounding boxes are in screen pixels,
+    // so convert back to the list's own pixels or the pill lands left of and narrower than its link.
+    const k = list.offsetWidth ? b.width / list.offsetWidth : 1;
+    setPill({ left: (a.left - b.left) / k, width: a.width / k, opacity: 1 });
   }, []);
 
   useEffect(() => {

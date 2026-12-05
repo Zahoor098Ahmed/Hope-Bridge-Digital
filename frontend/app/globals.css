@@ -218,13 +218,13 @@
   }
 
   :root[data-theme="dark"] {
-    --color-bg: #0f1126;
-    --color-bg-alt: #151833;
-    --color-surface: #1b1e3d;
+    --color-bg: #0d0f23;
+    --color-bg-alt: #181b3f;
+    --color-surface: #1f2349;
     --color-ink: #f3f1ea;
     --color-ink-soft: #cfd0e6;
     --color-muted: #9fa2c2;
-    --color-line: #2a2e55;
+    --color-line: #333866;
     --color-brand: #ff7a59;
     --color-brand-soft: #3a2321;
     --color-sky: #1f3550;
@@ -249,13 +249,13 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --color-bg: #0f1126;
-      --color-bg-alt: #151833;
-      --color-surface: #1b1e3d;
+      --color-bg: #0d0f23;
+      --color-bg-alt: #181b3f;
+      --color-surface: #1f2349;
       --color-ink: #f3f1ea;
       --color-ink-soft: #cfd0e6;
       --color-muted: #9fa2c2;
-      --color-line: #2a2e55;
+      --color-line: #333866;
       --color-brand: #ff7a59;
       --color-brand-soft: #3a2321;
       --color-sky: #1f3550;
@@ -425,3 +425,77 @@ html[data-loaded] { --hero-t: 0s; }
   html:not([data-calm="true"]) .sun-rise { animation: sun-rise 15s linear calc(var(--hero-t) + .1s) both, sun-breathe 6s ease-in-out calc(var(--hero-t) + 15.1s) infinite; }
   html:not([data-calm="true"]) .phone-in { animation: phone-in 1.5s cubic-bezier(.2, .9, .3, 1.15) calc(var(--hero-t) + .8s + var(--k, 0) * .45s) both, phone-float 6s ease-in-out calc(var(--hero-t) + 2.4s + var(--k, 0) * .45s) infinite; }
 }
+
+
+/* ---------- Dark mode: light "paper" surfaces keep dark text ----------
+   Cards that stay light in dark mode (white, pastel, or the thick-bordered shop cards)
+   would otherwise inherit the pale dark-mode text colour and become unreadable.
+   In the base layer so explicit utilities such as text-white still win. */
+@layer base {
+  :root[data-theme="dark"] :is(
+    [class~="bg-white"],
+    [class*="bg-white/55"], [class*="bg-white/60"], [class*="bg-white/65"], [class*="bg-white/70"],
+    [class*="bg-white/75"], [class*="bg-white/80"], [class*="bg-white/85"], [class*="bg-white/90"], [class*="bg-white/95"],
+    [class*=",white)"],
+    [class*="border-[#10201f]"]
+  ) {
+    --color-bg: #fffdf5;
+    --color-bg-alt: #fdf2ee;
+    --color-surface: #ffffff;
+    --color-ink: #1b3b3f;
+    --color-ink-soft: #4e676a;
+    --color-muted: #6b8083;
+    --color-line: #ede4d4;
+    --color-brand: #ff6240;
+    --color-brand-soft: #ffe9e2;
+    --color-sky: #dff3ff;
+    --color-mint: #dff7ec;
+    --color-peach: #fdf2ee;
+    --color-lavender: #efeaff;
+    --color-tone-mint: #dff7ec;
+    --color-tone-mint-ink: #1b8f64;
+    --color-tone-sky: #dff3ff;
+    --color-tone-sky-ink: #1c7ed6;
+    --color-tone-peach: #ffe9e2;
+    --color-tone-peach-ink: #e85334;
+    --color-tone-lavender: #efeaff;
+    --color-tone-lavender-ink: #6c4ee6;
+    --color-tone-butter: #fff7c2;
+    --color-tone-butter-ink: #a87600;
+    --color-tone-pink: #ffe6ef;
+    --color-tone-pink-ink: #d93870;
+    --accent-soft: color-mix(in srgb, var(--accent, #ff6240) 14%, #ffffff);
+    color: var(--color-ink);
+  }
+}
+
+
+/* ---------- Dark mode: cart drawer ---------- */
+:root[data-theme="dark"] .hb-cart,
+:root[data-theme="dark"] .hb-cart :is([class*="bg-white"], [class*="border-[#10201f]"]) {
+  --color-ink: #f3f1ea;
+  --color-ink-soft: #cfd0e6;
+  --color-muted: #9fa2c2;
+  --color-line: #333866;
+  color: var(--color-ink);
+}
+:root[data-theme="dark"] .hb-cart { background: #12142e; border-color: #3d4380; box-shadow: -8px 0 0 rgba(0, 0, 0, 0.35); }
+:root[data-theme="dark"] .hb-cart-head { background: #1c2048; border-color: #3d4380; }
+:root[data-theme="dark"] .hb-cart-foot { background: #181b3f; border-color: #3d4380; }
+:root[data-theme="dark"] .hb-cart-row {
+  background: color-mix(in srgb, var(--row) 24%, #1f2349) !important;
+  border-color: #4a5088;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="dark"] .hb-cart-btn { background: #262b57; border-color: #5a61a0; color: #f3f1ea; }
+:root[data-theme="dark"] .hb-cart-btn:hover { background: #ff7a59; border-color: #ff7a59; color: #fff; }
+:root[data-theme="dark"] .hb-cart [class*="text-[#1b3b3f]"] { color: #cfd0e6; }
+
+/* ---------- Dark mode: keep the chunky offset shadows visible (black on navy vanishes) ---------- */
+:root[data-theme="dark"] [class~="shadow-[2px_2px_0_#10201f]"] { box-shadow: 2px 2px 0 #4a5088; }
+:root[data-theme="dark"] [class~="shadow-[3px_3px_0_#10201f]"] { box-shadow: 3px 3px 0 #4a5088; }
+:root[data-theme="dark"] [class~="shadow-[4px_4px_0_#10201f]"] { box-shadow: 4px 4px 0 #4a5088; }
+:root[data-theme="dark"] [class~="shadow-[5px_5px_0_#10201f]"] { box-shadow: 5px 5px 0 #4a5088; }
+:root[data-theme="dark"] [class~="shadow-[6px_6px_0_#10201f]"] { box-shadow: 6px 6px 0 #4a5088; }
+/* ...but inside the cart drawer the shadows stay soft */
+:root[data-theme="dark"] .hb-cart [class~="shadow-[3px_3px_0_#10201f]"] { box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45); }

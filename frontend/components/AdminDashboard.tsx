@@ -13,7 +13,7 @@ type Data = { stats: Record<string, number>; contacts: Row[]; subscribers: Row[]
 type Prod = {
   id: string; title: string; price: number; active: boolean; downloadUrl?: string; type: "eBook" | "Printable" | "Bundle";
   blurb: string; emoji: string; bg: string; pages: string; format: string; badge?: string; image?: string; featured?: boolean; custom?: boolean; file?: { id: string; name: string; size: number; kind?: "pdf" | "zip"; pages?: number | null; uploadedAt?: string | null } | null;
-  sold: { etsy?: string; gumroad?: string; tpt?: string };
+  sold: { etsy?: string; gumroad?: string; payhip?: string; tpt?: string };
   details?: { description: string; includes: string[]; forWho: string[]; previews: string[]; faq: { q: string; a: string }[] };
 };
 type Status = { database: boolean; paypal: boolean; paypalMode: string; email: boolean };
@@ -711,7 +711,7 @@ function ProductEditor({ p: init, isNew, onClose, onSaved }: { p: Prod; isNew: b
     const payload = {
       title: p.title, price: p.price, type: p.type, blurb: p.blurb, emoji: p.emoji, bg: p.bg, pages: p.pages, format: p.format,
       badge: p.badge ?? "", image: p.image ?? "", featured: !!p.featured, active: p.active, downloadUrl: p.downloadUrl ?? "", file: p.file ?? null,
-      sold: { etsy: p.sold.etsy ?? "", gumroad: p.sold.gumroad ?? "", tpt: p.sold.tpt ?? "" },
+      sold: { etsy: p.sold.etsy ?? "", gumroad: p.sold.gumroad ?? "", payhip: p.sold.payhip ?? "", tpt: p.sold.tpt ?? "" },
       details: det,
     };
     try {
@@ -773,9 +773,9 @@ function ProductEditor({ p: init, isNew, onClose, onSaved }: { p: Prod; isNew: b
             {/* Right column: Store links, Delivery, Product page */}
             <div className="grid content-start gap-4">
               <H>Where it is sold</H>
-              <p className="text-xs font-semibold text-[#10201f]/60">Buying on this site with PayPal is always on. Add store links to also offer Etsy, Gumroad or TpT (leave blank to hide).</p>
-              {(["etsy", "gumroad", "tpt"] as const).map((k) => (
-                <L key={k} t={{ etsy: "Etsy listing link", gumroad: "Gumroad link", tpt: "Teachers Pay Teachers link" }[k]}><input placeholder="https://…" value={p.sold[k] ?? ""} onChange={(e) => set({ sold: { ...p.sold, [k]: e.target.value } })} className={field} /></L>
+              <p className="text-xs font-semibold text-[#10201f]/60">Buying on this site with PayPal is always on. Add store links to also offer Etsy, Gumroad, Payhip or TpT (leave blank to hide).</p>
+              {(["etsy", "gumroad", "payhip", "tpt"] as const).map((k) => (
+                <L key={k} t={{ etsy: "Etsy listing link", gumroad: "Gumroad link", payhip: "Payhip link", tpt: "Teachers Pay Teachers link" }[k]}><input placeholder="https://…" value={p.sold[k] ?? ""} onChange={(e) => set({ sold: { ...p.sold, [k]: e.target.value } })} className={field} /></L>
               ))}
 
               <H>Delivery</H>
