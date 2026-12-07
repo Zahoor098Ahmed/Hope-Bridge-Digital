@@ -1,6 +1,6 @@
 import { GridFSBucket, MongoClient, type Db } from "mongodb";
 
-const g = globalThis as unknown as { _mongo?: Promise<MongoClient> };
+const g = globalThis as unknown as { _mongoClient?: Promise<MongoClient> };
 
 export function dbConfigured() {
   return !!process.env.MONGODB_URI;
@@ -10,8 +10,12 @@ export function dbConfigured() {
 export async function getDb(): Promise<Db> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new ApiError(503, "The database is not configured yet. Add MONGODB_URI to .env.local.");
-  g._mongo ??= new MongoClient(uri).connect();
-  const client = await g._mongo;
+  // never keep a failed attempt: the next request must be able to try again
+  g._mongoClient ??= new MongoClient(uri).connect().catch((e) => {
+    g._mongoClient = undefined;
+    throw e;
+  });
+  const client = await g._mongoClient;
   const db = client.db(process.env.MONGODB_DB || "hopebridge");
   await ensureIndexes(db);
   return db;

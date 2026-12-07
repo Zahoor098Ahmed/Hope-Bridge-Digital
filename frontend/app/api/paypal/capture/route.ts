@@ -1,6 +1,6 @@
 import { ApiError, getDb } from "@/lib/server/db";
 import { downloadLink, getCatalog } from "@/lib/server/catalog";
-import { capturePayPalOrder } from "@/lib/server/paypal";
+import { capturePayPalOrder, paypalCaptureStatus } from "@/lib/server/paypal";
 import { notifyOrder } from "@/lib/server/email";
 import { orderPath } from "@/lib/server/auth";
 import { body, handler, ok, rateLimit, str } from "@/lib/server/http";
@@ -17,15 +17,26 @@ export const POST = handler(async (req) => {
   let justPaid = false;
   let payer: { email?: string; name?: string } = { email: order.buyerEmail || order.payerEmail, name: order.buyerName || order.payerName };
   if (order.status !== "paid") {
-    const cap = await capturePayPalOrder(id);
-    if (cap.status !== "COMPLETED" || Number(cap.amount) !== order.total) throw new ApiError(402, "The payment was not completed.");
-    await orders.updateOne(
-      { _id: order._id },
-      { $set: { status: "paid", paidAt: new Date(), captureId: cap.captureId, payerEmail: cap.payerEmail, payerName: cap.payerName } },
-    );
+    // Files are only released once PayPal says the money itself has arrived.
+    const held = `PayPal is still reviewing your payment, so your files are not ready yet. Please don't pay again: contact us with order ${order.ref}.`;
+    let paidWith: { captureId?: string; payerEmail?: string; payerName?: string };
+    if (order.status === "review") {
+      if ((await paypalCaptureStatus(order.captureId)) !== "COMPLETED") throw new ApiError(402, held);
+      paidWith = { captureId: order.captureId, payerEmail: order.payerEmail, payerName: order.payerName };
+    } else {
+      const cap = await capturePayPalOrder(id);
+      if (cap.status !== "COMPLETED" || Number(cap.amount) !== order.total || cap.currency !== order.currency) throw new ApiError(402, "The payment was not completed.");
+      paidWith = { captureId: cap.captureId, payerEmail: cap.payerEmail, payerName: cap.payerName };
+      if (cap.captureStatus === "PENDING") {
+        await orders.updateOne({ _id: order._id }, { $set: { status: "review", ...paidWith } });
+        throw new ApiError(402, held);
+      }
+      if (cap.captureStatus !== "COMPLETED") throw new ApiError(402, "The payment was not completed.");
+    }
+    await orders.updateOne({ _id: order._id }, { $set: { status: "paid", paidAt: new Date(), ...paidWith } });
     order.status = "paid";
     justPaid = true;
-    payer = { email: order.buyerEmail || cap.payerEmail, name: order.buyerName || cap.payerName };
+    payer = { email: order.buyerEmail || paidWith.payerEmail, name: order.buyerName || paidWith.payerName };
   }
   const cat = await getCatalog();
   const origin = new URL(req.url).origin;

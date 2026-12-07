@@ -5,13 +5,13 @@ import {
   ArrowUpRight, CheckCircle2, CircleAlert, Download, Inbox, LayoutDashboard, LogOut, Mail, Menu, Package, RefreshCw,
   FileText, ImagePlus, Plus, Search, Settings, ShoppingBag, Trash2, Upload, Users, X,
 } from "lucide-react";
-import { detailsOf, money, products as seed } from "@/lib/products";
+import { BUNDLE_PRICE, detailsOf, money, products as seed } from "@/lib/products";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 type Data = { stats: Record<string, number>; contacts: Row[]; subscribers: Row[]; orders: Row[] };
 type Prod = {
-  id: string; title: string; price: number; active: boolean; downloadUrl?: string; type: "eBook" | "Printable" | "Bundle";
+  id: string; title: string; price: number; active: boolean; downloadUrl?: string; type: "eBook" | "Printable" | "Token Economy" | "Bundle";
   blurb: string; emoji: string; bg: string; pages: string; format: string; badge?: string; image?: string; featured?: boolean; custom?: boolean; file?: { id: string; name: string; size: number; kind?: "pdf" | "zip"; pages?: number | null; uploadedAt?: string | null } | null;
   sold: { etsy?: string; gumroad?: string; payhip?: string; tpt?: string };
   details?: { description: string; includes: string[]; forWho: string[]; previews: string[]; faq: { q: string; a: string }[] };
@@ -411,14 +411,14 @@ function Messages({ rows, reload, flash }: { rows: Row[]; reload: () => Promise<
 
 function Orders({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
-  const [f, setF] = useState<"all" | "paid" | "pending">("all");
+  const [f, setF] = useState<"all" | "paid" | "review" | "pending">("all");
   const [open, setOpen] = useState<string | null>(null);
   const list = rows.filter((o) => (f === "all" || o.status === f) && (o.ref + (o.payerEmail || "") + (o.items as Row[]).map((i) => i.title).join(" ")).toLowerCase().includes(q.toLowerCase()));
   return (
     <div>
       <Toolbar q={q} setQ={setQ}>
         <div className="flex gap-1.5">
-          {(["all", "paid", "pending"] as const).map((x) => <button key={x} onClick={() => setF(x)} className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold capitalize ${f === x ? "bg-[#10201f] text-white" : "border border-[#10201f]/20 bg-white"}`}>{x}</button>)}
+          {(["all", "paid", "review", "pending"] as const).map((x) => <button key={x} onClick={() => setF(x)} className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold capitalize ${f === x ? "bg-[#10201f] text-white" : "border border-[#10201f]/20 bg-white"}`}>{x}</button>)}
         </div>
         <button onClick={() => csv("orders.csv", [["Order", "Date", "Status", "Total", "Buyer", "Items"], ...list.map((o) => [o.ref, fmt(o.createdAt), o.status, o.total, o.payerEmail || "", (o.items as Row[]).map((i) => i.title).join("; ")])])} className="ml-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#10201f]/20 bg-white px-3 text-sm font-bold"><Download size={15} /> Export CSV</button>
       </Toolbar>
@@ -709,7 +709,7 @@ function ProductEditor({ p: init, isNew, onClose, onSaved }: { p: Prod; isNew: b
     setBusy(true);
     setErr("");
     const payload = {
-      title: p.title, price: p.price, type: p.type, blurb: p.blurb, emoji: p.emoji, bg: p.bg, pages: p.pages, format: p.format,
+      title: p.title, price: p.type === "Bundle" ? BUNDLE_PRICE : p.price, type: p.type, blurb: p.blurb, emoji: p.emoji, bg: p.bg, pages: p.pages, format: p.format,
       badge: p.badge ?? "", image: p.image ?? "", featured: !!p.featured, active: p.active, downloadUrl: p.downloadUrl ?? "", file: p.file ?? null,
       sold: { etsy: p.sold.etsy ?? "", gumroad: p.sold.gumroad ?? "", payhip: p.sold.payhip ?? "", tpt: p.sold.tpt ?? "" },
       details: det,
@@ -742,14 +742,14 @@ function ProductEditor({ p: init, isNew, onClose, onSaved }: { p: Prod; isNew: b
               {/* live cover preview */}
               <div className="flex items-center gap-4 rounded-2xl border border-[#10201f]/15 bg-white p-4">
                 <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-[#10201f] text-4xl" style={{ background: p.bg }}>{p.image ? <img src={p.image} alt="" className="size-full object-cover" /> : p.emoji}</span>
-                <div className="min-w-0"><p className="truncate font-display text-lg">{p.title || "Product title"}</p><p className="text-sm font-bold text-[#10201f]/60">{p.type} · {money(Number(p.price) || 0)}</p></div>
+                <div className="min-w-0"><p className="truncate font-display text-lg">{p.title || "Product title"}</p><p className="text-sm font-bold text-[#10201f]/60">{p.type} · {money(p.type === "Bundle" ? BUNDLE_PRICE : Number(p.price) || 0)}</p></div>
               </div>
 
               <H>Basics</H>
               <L t="Title"><input required value={p.title} onChange={(e) => set({ title: e.target.value })} className={field} /></L>
               <div className="grid grid-cols-2 gap-3">
-                <L t="Type"><select value={p.type} onChange={(e) => set({ type: e.target.value as Prod["type"] })} className={field}><option>eBook</option><option>Printable</option><option>Bundle</option></select></L>
-                <L t="Price (USD)"><input type="number" step="0.01" min="0" required value={p.price} onChange={(e) => set({ price: Number(e.target.value) })} className={field} /></L>
+                <L t="Type"><select value={p.type} onChange={(e) => set({ type: e.target.value as Prod["type"] })} className={field}><option>eBook</option><option>Printable</option><option>Token Economy</option><option>Bundle</option></select></L>
+                <L t="Price (USD)"><input type="number" step="0.01" min="0" required readOnly={p.type === "Bundle"} value={p.type === "Bundle" ? BUNDLE_PRICE : p.price} onChange={(e) => set({ price: Number(e.target.value) })} className={field} /></L>
               </div>
               <L t="Short description" hint="Shown on the product card."><textarea rows={2} value={p.blurb} onChange={(e) => set({ blurb: e.target.value })} className={`${field} py-2`} /></L>
               <div className="grid grid-cols-2 gap-3">

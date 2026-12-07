@@ -8,7 +8,7 @@ import { BookOpen, Brain, GraduationCap, Languages, MessageCircle, Mic, Puzzle, 
  * A kids-movie opening: theatre curtains, a film-leader countdown (3, 2, 1), a rainbow bridge that
  * builds itself while a little rocket rides across it, then "Action!" and the curtains open.
  * Pure CSS timeline (~3.9s). Plays on every full page load or refresh (not on in-site navigation); hidden in calm mode, with reduced
- * motion, and on the admin panel. Tap anywhere to skip.
+ * motion, and on shop and admin pages. Tap anywhere to skip.
  */
 
 // Flat cartoon rainbow: five bold bands with ink outlines, and fluffy outlined clouds at the feet.
@@ -32,6 +32,10 @@ const FLOATERS: { I: LucideIcon; t: string; c: string; x: string; y: string; d: 
   { I: Sprout, t: "Grow", c: "#d3f8e6", x: "68%", y: "11%", d: "-1.1s" },
 ];
 
+function skipsIntro(path: string | null) {
+  return path === "/shop" || path?.startsWith("/shop/") || path?.startsWith("/admin");
+}
+
 export function MovieLoader() {
   const path = usePathname();
   const [gone, setGone] = useState(false);
@@ -39,8 +43,12 @@ export function MovieLoader() {
   useEffect(() => {
     const root = document.documentElement;
     const mark = () => { root.dataset.loaded = "1"; };
-    const skip = root.dataset.calm === "true" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || location.pathname.startsWith("/admin");
-    if (skip) mark();
+    const skip = root.dataset.calm === "true" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || skipsIntro(location.pathname);
+    if (skip) {
+      mark();
+      setGone(true);
+      return;
+    }
     // The hero entrance is timed in CSS (--hero-t). Once the loader is gone, later visits to the home page start it at once.
     const t2 = setTimeout(() => { mark(); setGone(true); }, 4600);
     return () => clearTimeout(t2);
@@ -48,7 +56,7 @@ export function MovieLoader() {
 
   const skipNow = () => { document.documentElement.dataset.loaded = "1"; setGone(true); };
 
-  if (gone || path?.startsWith("/admin")) return null;
+  if (gone || skipsIntro(path)) return null;
 
   return (
     <div className="hbl" role="status" aria-label="Loading Hope Bridge" onClick={skipNow}>

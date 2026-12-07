@@ -7,7 +7,7 @@ import { ProductBuy } from "@/components/ProductBuy";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/Shop";
 import { Reveal } from "@/components/Reveal";
-import { detailsOf } from "@/lib/products";
+import { detailsOf, isTokenEconomy, matchesBundleFilter } from "@/lib/products";
 import { JsonLd } from "@/components/JsonLd";
 import { siteUrl } from "@/lib/site";
 import { getCatalog, publicProduct } from "@/lib/server/catalog";
@@ -34,6 +34,11 @@ const screenSteps = [
   ["Download and unzip", "Your download link appears right after payment and is also sent by email."],
   ["Open and read together", "Double-click the file to open it in your browser. Read each page, then tap or drag the right word."],
 ];
+const bundleSteps = [
+  ["Add the bundle to your cart", "Choose your store and check out."],
+  ["Download your files", "Open your download link after checkout."],
+  ["Unzip and explore", "Open the included files to start using the resources."],
+];
 const tints = ["#fde1f8", "#b3fbff", "#fdeeb4", "#e4deff", "#ffdcc7"];
 
 export default async function ProductPage({ params }: Props) {
@@ -43,7 +48,15 @@ export default async function ProductPage({ params }: Props) {
   if (!found) notFound();
   const p = publicProduct(found);
   const d = detailsOf(p);
-  const related = all.map(publicProduct).filter((x) => x.id !== p.id && (x.type === p.type || x.featured)).slice(0, 4);
+  const isBundle = p.type === "Bundle";
+  const isTokenKit = p.look === "flat" && isTokenEconomy(p);
+  const formatLabel = isBundle && matchesBundleFilter(p, "ebooks") ? "E-book bundle" : isBundle && matchesBundleFilter(p, "printables") ? "Printable bundle" : p.type;
+  const related = all.map(publicProduct).filter((x) => {
+    if (x.id === p.id || x.id === p.paper?.twin) return false;
+    if (x.paper && x.paper.alt !== !!p.paper?.alt) return false; // keep to one paper size
+    if (p.type === "Bundle" || x.type === "Bundle") return x.type === p.type;
+    return x.type === p.type || x.featured;
+  }).slice(0, 4);
 
   const img = p.image ? (p.image.startsWith("http") ? p.image : `${siteUrl}${p.image}`) : undefined;
   return (
@@ -73,17 +86,27 @@ export default async function ProductPage({ params }: Props) {
             <span className="text-ink">{p.title}</span>
           </nav>
 
-          <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
             <ProductGallery p={p} previews={d.previews} />
-            <div className="grid gap-6">
+            <div className="grid min-w-0 gap-6">
               <div>
                 <div className="mb-3 flex flex-wrap gap-2">
-                  <span className="rounded-full border-2 border-[#10201f] bg-white px-3 py-1 text-xs font-extrabold tracking-wide uppercase">{p.type}</span>
+                  <span className="rounded-full border-2 border-[#10201f] bg-white px-3 py-1 text-xs font-extrabold tracking-wide uppercase">{formatLabel}</span>
                   {p.badge && <span className="rounded-full border-2 border-[#10201f] bg-[#ffe45e] px-3 py-1 text-xs font-extrabold">{p.badge}</span>}
                 </div>
                 <h1 className={h1Class + " !text-[clamp(2rem,4vw,3.4rem)]"}>{p.title}</h1>
                 <p className="mt-3 text-lg font-semibold text-ink-soft">{d.description}</p>
                 <p className="mt-3 text-sm font-bold text-ink-soft">{p.pages} · {p.format}</p>
+                {p.paper && all.some((x) => x.id === p.paper?.twin) && (
+                  <nav aria-label="Paper size" className="mt-3 flex flex-wrap items-center gap-2 text-sm font-extrabold">
+                    <span>Paper size:</span>
+                    {(p.paper.alt ? [p.paper.twin, p.id] : [p.id, p.paper.twin]).map((id) => (
+                      <Link key={id} href={`/shop/${id}`} replace scroll={false} aria-current={id === p.id ? "page" : undefined} className={`rounded-full border-2 border-[#10201f] px-4 py-1.5 transition hover:-translate-y-0.5 ${id === p.id ? "bg-[#ffe45e] shadow-[3px_3px_0_#10201f]" : "bg-white"}`}>
+                        {all.find((x) => x.id === id)?.paper?.size}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
               </div>
               <ProductBuy p={p} />
             </div>
@@ -111,7 +134,7 @@ export default async function ProductPage({ params }: Props) {
       {p.words && p.words.length > 0 && (
         <Section>
           <Container>
-            <SectionHead kicker={p.look === "flat" ? "Inside the kit" : "Words inside"} title={p.look === "flat" ? <>Five levels that <span className={emClass}>grow with your child</span></> : <>The little words <span className={emClass}>your child learns</span></>} />
+            <SectionHead kicker={isTokenKit ? "Inside the kit" : "Words inside"} title={isTokenKit ? <>Five levels that <span className={emClass}>grow with your child</span></> : <>The little words <span className={emClass}>your child learns</span></>} />
             <Reveal>
               <ul className="mx-auto flex max-w-3xl flex-wrap justify-center gap-3">
                 {p.words.map((w, i) => (
@@ -123,7 +146,7 @@ export default async function ProductPage({ params }: Props) {
         </Section>
       )}
 
-      {p.look === "flat" && (
+      {isTokenKit && (
         <Section tone="alt">
           <Container>
             <SectionHead kicker="Real pages" title={<>Print, cut and <span className={emClass}>laminate</span></>} />
@@ -132,7 +155,7 @@ export default async function ProductPage({ params }: Props) {
                 <Reveal key={n} delay={i * 90}>
                   <li className="relative h-full overflow-hidden rounded-[26px] border-2 border-[#10201f] bg-white shadow-[4px_4px_0_#10201f]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/shop/${p.id}/${idx}.jpg?v=3`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full border-b-2 border-[#10201f] object-cover object-top" />
+                    <img src={`/shop/${p.id}/${idx}.jpg?v=4`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full border-b-2 border-[#10201f] object-cover object-top" />
                     <div className="p-5" style={{ background: tints[i] }}>
                       <h3 className="flex items-center gap-2.5 font-display text-xl"><span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] text-base text-white">{n}</span>{t}</h3>
                       <p className="mt-1 font-medium text-[#1b3b3f]">{x}</p>
@@ -145,7 +168,7 @@ export default async function ProductPage({ params }: Props) {
         </Section>
       )}
 
-      {p.type === "Printable" && p.look !== "flat" && p.words && p.words.length > 0 && (
+      {(p.type === "Printable" || p.type === "Token Economy") && p.look !== "flat" && p.words && p.words.length > 0 && (
         <Section tone="alt">
           <Container>
             <SectionHead kicker="Inside the book" title={<>Real pages, <span className={emClass}>ready to print</span></>} />
@@ -199,9 +222,9 @@ export default async function ProductPage({ params }: Props) {
 
       <Section>
         <Container>
-          <SectionHead kicker="How it works" title={p.look === "screen" ? <>From checkout to <span className={emClass}>story time</span></> : <>From checkout to <span className={emClass}>your fridge door</span></>} />
+          <SectionHead kicker="How it works" title={isBundle ? <>How to <span className={emClass}>use your bundle</span></> : p.look === "screen" ? <>From checkout to <span className={emClass}>story time</span></> : <>From checkout to <span className={emClass}>your fridge door</span></>} />
           <ol className="grid gap-6 md:grid-cols-3">
-            {(p.look === "screen" ? screenSteps : steps).map(([t, x], i) => (
+            {(p.type === "Bundle" ? bundleSteps : p.look === "screen" ? screenSteps : steps).map(([t, x], i) => (
               <Reveal key={t} delay={i * 90}>
                 <li className="relative h-full rounded-[26px] border-2 border-[#10201f] p-6 pt-9 shadow-[4px_4px_0_#10201f]" style={{ background: tints[i] }}>
                   <span className="absolute -top-4 left-5 grid size-10 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] font-display text-lg text-white">{i + 1}</span>

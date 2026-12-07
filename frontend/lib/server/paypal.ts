@@ -42,12 +42,24 @@ export async function capturePayPalOrder(id: string) {
   const cap = data.purchase_units?.[0]?.payments?.captures?.[0];
   return {
     status: data.status as string,
+    // the order can be COMPLETED while the money itself is still PENDING (under PayPal review)
+    captureStatus: cap?.status as string | undefined,
     amount: cap?.amount?.value as string | undefined,
     currency: cap?.amount?.currency_code as string | undefined,
     captureId: cap?.id as string | undefined,
     payerEmail: data.payer?.email_address as string | undefined,
     payerName: [data.payer?.name?.given_name, data.payer?.name?.surname].filter(Boolean).join(" "),
   };
+}
+
+/** Where a payment that PayPal held for review stands now: COMPLETED, PENDING, DECLINED… */
+export async function paypalCaptureStatus(captureId: string) {
+  const res = await fetch(`${base()}/v2/payments/captures/${encodeURIComponent(captureId)}`, {
+    headers: { Authorization: `Bearer ${await paypalToken()}` },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new ApiError(502, "Could not check the payment with PayPal.");
+  return (await res.json()).status as string;
 }
 
 /** Settings check: can we log in to PayPal with the configured keys? */

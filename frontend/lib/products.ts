@@ -5,11 +5,34 @@
 
 import { grammarPronounProducts } from "./grammarPronounBooks";
 import { grammarPrepositionProducts } from "./grammarPrepositionBooks";
+import { grammarAdverbProducts } from "./grammarAdverbBooks";
+import { grammarConjunctionProducts } from "./grammarConjunctionBooks";
 import { adjectiveProducts } from "./adjectiveBooks";
+import { subjectVerbEbookProducts } from "./subjectVerbEbooks";
+import { grammarSubjectVerbProducts } from "./grammarSubjectVerbBooks";
+import { singularPluralEbookProducts } from "./singularPluralEbooks";
+import { grammarSingularPluralProducts } from "./grammarSingularPluralBooks";
+import { apostropheEbookProducts } from "./apostropheEbooks";
+import { grammarApostropheProducts } from "./grammarApostropheBooks";
+import { capitalizationEbookProducts } from "./capitalizationEbooks";
+import { grammarCapitalizationProducts } from "./grammarCapitalizationBooks";
+import { articleEbookProducts } from "./articleEbooks";
+import { grammarArticleProducts } from "./grammarArticleBooks";
+import { verbEbookProducts } from "./verbEbooks";
+import { interjectionEbookProducts } from "./interjectionEbooks";
+import { grammarInterjectionProducts } from "./grammarInterjectionBooks";
+import { grammarVerbProducts } from "./grammarVerbBooks";
+import { pronounEbookProducts } from "./pronounEbooks";
+import { prepositionEbookProducts } from "./prepositionEbooks";
+import { conjunctionEbookProducts } from "./conjunctionEbooks";
+import { adverbEbookProducts } from "./adverbEbooks";
 import { tokenKits, tokenBundle } from "./tokenKits";
+import { punctuationEbookProducts } from "./punctuationEbooks";
+import { grammarPunctuationProducts } from "./grammarPunctuationBooks";
+import { grammarNounProducts, nounEbookProducts } from "./grammarNounBooks";
 
 export type Platform = "direct" | "etsy" | "gumroad" | "payhip" | "tpt";
-export type ProductType = "eBook" | "Printable" | "Bundle";
+export type ProductType = "eBook" | "Printable" | "Token Economy" | "Bundle";
 
 export const platforms: Record<Platform, { name: string; short: string; color: string; ink: string; storeUrl: string; note: string }> = {
   direct: { name: "Hope Bridge", short: "Buy here", color: "#ffe45e", ink: "#10201f", storeUrl: "/shop", note: "Pay securely with PayPal · instant download" },
@@ -37,6 +60,8 @@ export type Product = {
   images?: string[];
   /** "screen" = shown on a tablet; "flat" = loose printed sheets (the image is a full scene, not a book) */
   look?: "screen" | "flat";
+  /** a kit sold in two paper sizes; `twin` is the other listing, `alt` ones are left off the "All" tab */
+  paper?: { size: string; twin: string; alt: boolean };
   /** the words / items a printable teaches (shown as chips) */
   words?: string[];
   /** headline numbers, e.g. { v: "36", l: "word cards" } */
@@ -51,15 +76,174 @@ export type Product = {
   sold: Partial<Record<Exclude<Platform, "direct">, string>>;
 };
 
-export const products: Product[] = [
+function subjectBundle(id: string, subject: string, ebooks: Product[], printables: Product[] = []): Product {
+  const items = [...ebooks, ...printables];
+  const mixed = printables.length > 0;
+  const ebookCount = `${ebooks.length} e-book${ebooks.length === 1 ? "" : "s"}`;
+  const pdfCount = `${printables.length} PDF${printables.length === 1 ? "" : "s"}`;
+  const edition = mixed ? `E-book${ebooks.length === 1 ? "" : "s"} & Printable${printables.length === 1 ? "" : "s"}` : `All ${ebooks.length} E-books`;
+  const cover = `/shop/${id}-complete-set/bundle.jpg`;
+  const sample = ebooks[0];
+  const blurb = `${subject} practice with ${ebookCount}${mixed ? ` and ${pdfCount}` : ""} in one download.`;
+  return {
+    id: `${id}-complete-set`,
+    title: `${subject} Complete Set · ${edition}`,
+    blurb,
+    type: "Bundle",
+    price: BUNDLE_PRICE,
+    emoji: "📚",
+    bg: "#fdeeb4",
+    pages: mixed ? `${ebookCount} · ${pdfCount}` : ebookCount,
+    format: mixed ? "Interactive HTML + printable PDFs" : "ZIP of interactive HTML e-books",
+    look: "flat",
+    image: cover,
+    images: [cover, `/shop/${sample.id}/m2.jpg`, `/shop/${sample.id}/m3.jpg`, mixed ? `/shop/${printables[0].id}/m2.jpg` : `/shop/${sample.id}/m4.jpg`],
+    sold: {},
+    details: {
+      description: blurb,
+      includes: items.map((p) => p.title),
+      forWho: ["Parents and carers", "Teachers and therapists"],
+      previews: ["Cover", "Question page", "Right answer", mixed ? "Printable activity" : "The end"],
+      faq: [
+        { q: "How do I open the bundle?", a: mixed ? "Unzip the download, open the e-books in your browser, and open the PDFs to read or print them." : "Unzip the download and open any HTML e-book in your browser." },
+      ],
+    },
+  };
+}
+
+export const BUNDLE_PRICE = 5;
+export const money = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+
+function printableBundle(subjectId: string, subject: string, printables: Product[]): Product {
+  const id = `${subjectId}-printables-complete-set`;
+  const cover = `/shop/${id}/bundle.jpg`;
+  const count = printables.length;
+  const blurb = `All ${count} ${subject} printable storybooks in one ZIP. Print the activities and cut out the cards for hands-on practice.`;
+  return {
+    id,
+    title: `${subject} Complete Set · All ${count} Printables`,
+    blurb,
+    type: "Bundle",
+    price: BUNDLE_PRICE,
+    emoji: "📚",
+    bg: "#fdeeb4",
+    pages: `${count} printable PDFs`,
+    format: "ZIP of printable PDFs",
+    look: "flat",
+    image: cover,
+    images: [cover, ...printables.slice(0, 3).map((p) => `/shop/${p.id}/m2.jpg`)],
+    sold: {},
+    details: {
+      description: blurb,
+      includes: printables.map((p) => p.title),
+      forWho: ["Families reading together", "Teachers and therapists"],
+      previews: ["Cover", ...printables.slice(0, 3).map((p) => p.title)],
+      faq: [{ q: "How do I use the printables?", a: "Unzip the bundle, open the PDF you want, and print it. Each storybook includes its own card setup instructions." }],
+    },
+  };
+}
+
+const storefrontProducts: Product[] = [
   ...grammarPronounProducts,
   ...grammarPrepositionProducts,
+  ...grammarAdverbProducts,
+  ...grammarConjunctionProducts,
+  ...grammarVerbProducts,
+  ...grammarInterjectionProducts,
+  ...grammarArticleProducts,
+  ...grammarCapitalizationProducts,
+  ...grammarApostropheProducts,
+  ...grammarSingularPluralProducts,
+  ...grammarSubjectVerbProducts,
+  ...grammarPunctuationProducts,
+  ...grammarNounProducts,
+  ...adverbEbookProducts,
+  ...conjunctionEbookProducts,
+  ...prepositionEbookProducts,
+  ...pronounEbookProducts,
+  ...verbEbookProducts,
+  ...interjectionEbookProducts,
+  ...articleEbookProducts,
+  ...capitalizationEbookProducts,
+  ...apostropheEbookProducts,
+  ...singularPluralEbookProducts,
+  ...subjectVerbEbookProducts,
+  ...nounEbookProducts,
+  ...punctuationEbookProducts,
   ...adjectiveProducts,
   ...tokenKits,
   tokenBundle,
+].map((p): Product => ({ ...p, price: p.type === "Bundle" ? BUNDLE_PRICE : 1 })).concat([
+  subjectBundle("prepositions-ebooks", "Prepositions", prepositionEbookProducts),
+  subjectBundle("pronouns-ebooks", "Pronouns", pronounEbookProducts),
+  subjectBundle("verbs-ebooks", "Verbs", verbEbookProducts),
+  subjectBundle("conjunctions-ebooks", "Conjunctions", conjunctionEbookProducts),
+  printableBundle("adverbs", "Adverbs", grammarAdverbProducts),
+  printableBundle("punctuation", "Punctuation", grammarPunctuationProducts),
+  printableBundle("prepositions", "Prepositions", grammarPrepositionProducts),
+  printableBundle("pronouns", "Pronouns", grammarPronounProducts),
+  printableBundle("verbs", "Verbs", grammarVerbProducts),
+  printableBundle("conjunctions", "Conjunctions", grammarConjunctionProducts),
+  printableBundle("nouns", "Nouns", grammarNounProducts),
+]);
+
+const comparedBundleItems: Record<string, string[]> = {
+  "adverbs-complete-set": adverbEbookProducts.filter((p) => p.type === "eBook").map((p) => p.id),
+  "adjectives-complete-set": adjectiveProducts.filter((p) => p.type === "eBook").map((p) => p.id),
+  "nouns-printables-complete-set": grammarNounProducts.map((p) => p.id),
+};
+
+export function withBundleSavings<T extends Product>(catalog: T[], available: (p: T) => boolean): T[] {
+  const prices = new Map(catalog.filter(available).map((p) => [p.id, Math.round(p.price * 100)]));
+  return catalog.map((p) => {
+    const ids = comparedBundleItems[p.id];
+    if (!ids) return p;
+    const total = ids.reduce((sum, id) => sum + (prices.get(id) ?? 0), 0);
+    const savings = total - Math.round(p.price * 100);
+    const percent = total > 0 ? Math.floor(savings * 1000 / total) / 10 : 0;
+    const badge = savings > 0 && ids.every((id) => prices.has(id))
+      ? p.id === "nouns-printables-complete-set" ? `Save ${money(savings / 100)}` : `Save ${percent}%`
+      : undefined;
+    return { ...p, badge };
+  });
+}
+
+export const products = withBundleSavings(storefrontProducts, () => true);
+
+// Keep the original product IDs available to order receipts and paid downloads.
+export const retiredProducts = [
+  subjectBundle("verbs", "Verbs", verbEbookProducts, grammarVerbProducts),
+  subjectBundle("grammar-pronouns", "Pronouns", pronounEbookProducts, grammarPronounProducts),
+  subjectBundle("prepositions", "Prepositions", prepositionEbookProducts, grammarPrepositionProducts),
+  subjectBundle("conjunctions", "Conjunctions", conjunctionEbookProducts, grammarConjunctionProducts),
+  subjectBundle("articles", "Articles", articleEbookProducts, grammarArticleProducts),
+  subjectBundle("interjections", "Interjections", interjectionEbookProducts, grammarInterjectionProducts),
+  subjectBundle("apostrophe", "Apostrophes", apostropheEbookProducts, grammarApostropheProducts),
+  subjectBundle("capitalization", "Capitalization", capitalizationEbookProducts, grammarCapitalizationProducts),
+  subjectBundle("singular-plural", "Singular and Plural", singularPluralEbookProducts, grammarSingularPluralProducts),
+  subjectBundle("subject-verb-agreement", "Subject–Verb Agreement", subjectVerbEbookProducts, grammarSubjectVerbProducts),
 ];
 
-export const money = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
+/** Token economy kits (and their set) have their own tab in the shop. */
+export const isTokenEconomy = (p: Pick<Product, "id">) => p.id.startsWith("tokens-");
+
+export type BundleFilter = "all" | "ebooks" | "printables";
+
+export function matchesBundleFilter(p: Product, filter: BundleFilter) {
+  if (filter === "all") return true;
+  const format = p.format.toLowerCase();
+  const printable = /pdf|printable/.test(format);
+  const ebook = /e-?books?|html/.test(format) || (!printable && p.look === "screen");
+  return filter === "ebooks" ? ebook && !printable : printable && !ebook;
+}
+
+export function matchesShopType(p: Product, type: ProductType | "All") {
+  if (p.type === "Bundle" || type === "Bundle") return p.type === type;
+  if (type === "All") return !p.paper?.alt; // one paper size of each kit
+  if (type === "Token Economy") return p.type === type || isTokenEconomy(p);
+  return p.type === type && !(type === "Printable" && isTokenEconomy(p));
+}
+
 
 // ── Detail-page content (sample copy — edit freely) ──────────────────────────
 export type ProductDetail = {

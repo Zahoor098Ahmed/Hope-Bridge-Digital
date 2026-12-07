@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Product } from "@/lib/products";
+import { isTokenEconomy, type Product } from "@/lib/products";
 import { Book } from "./Shop";
 
 const isCover = (src: string) => /\/cover\.jpg(\?.*)?$/.test(src);
@@ -9,24 +9,31 @@ const isCover = (src: string) => /\/cover\.jpg(\?.*)?$/.test(src);
 export function ProductGallery({ p, previews }: { p: Product; previews: string[] }) {
   const [i, setI] = useState(0);
   const tints = [p.bg, "#fff", "#fdeeb4", "#b3fbff"];
+  const isBundle = p.type === "Bundle";
   const pics = p.images?.length ? p.images : null;
+  const flatGallery = p.look === "flat" || isTokenEconomy(p) || p.type === "Bundle";
   if (pics) {
     const cur = Math.min(i, pics.length - 1);
+    const showBook = isCover(pics[cur]) && !flatGallery;
     return (
-      <div>
-        <div className="relative aspect-[1263/893] overflow-hidden rounded-[28px] border-2 border-[#10201f] bg-white shadow-[6px_6px_0_#10201f]" style={isCover(pics[cur]) ? { background: p.bg } : undefined}>
-          {isCover(pics[cur]) ? (
-            <div key={cur} className="motion-safe:animate-swap-in group grid size-full place-items-center pr-3 pb-3">
-              <Book eager src={pics[cur]} bg={p.bg} emoji={p.emoji} className="h-[84%]" />
-            </div>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={cur} decoding="async" src={pics[cur]} alt={`${p.title}: ${previews[cur] ?? `preview ${cur + 1}`}`} className="motion-safe:animate-swap-in size-full object-cover" />
-          )}
-          <span className="absolute top-4 left-4 rounded-full border-2 border-[#10201f] bg-white px-3 py-1 text-xs font-extrabold tracking-wide uppercase">{p.type}</span>
-          <span className="absolute right-4 bottom-4 rounded-full border-2 border-[#10201f] bg-[#ffe45e] px-3 py-1 text-xs font-extrabold">{previews[cur] ?? `Preview ${cur + 1}`}</span>
+      <div className="min-w-0">
+        <div className="overflow-hidden rounded-[24px] border-2 border-[#10201f] bg-white shadow-[5px_5px_0_#10201f] sm:rounded-[28px]">
+          <div className="relative aspect-[1263/893] bg-[#fffaf0]" style={showBook ? { background: p.bg } : undefined}>
+            {showBook ? (
+              <div key={cur} className="motion-safe:animate-swap-in group grid size-full place-items-center pr-3 pb-3">
+                <Book eager src={pics[cur]} bg={p.bg} emoji={p.emoji} className="h-[84%]" />
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={cur} decoding="async" src={pics[cur]} alt={`${p.title}: ${previews[cur] ?? `preview ${cur + 1}`}`} className="motion-safe:animate-swap-in size-full object-contain" />
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t-2 border-[#10201f] px-4 py-2.5 text-sm font-extrabold">
+            <span aria-live="polite">{previews[cur] ?? `Preview ${cur + 1}`}</span>
+            <span className="shrink-0 text-[#4b6365]">{cur + 1} / {pics.length}</span>
+          </div>
         </div>
-        <div className="mt-4 grid grid-cols-4 gap-3">
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
           {pics.map((src, k) => (
             <button
               key={src}
@@ -37,8 +44,8 @@ export function ProductGallery({ p, previews }: { p: Product; previews: string[]
               className={`cursor-pointer overflow-hidden rounded-2xl border-2 border-[#10201f] bg-white text-center transition ${cur === k ? "-translate-y-1 shadow-[4px_4px_0_#10201f]" : "opacity-80 hover:-translate-y-0.5 hover:opacity-100"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" loading="eager" decoding="async" className={`aspect-[1263/893] w-full ${isCover(src) ? "object-contain p-1" : "object-cover"}`} style={isCover(src) ? { background: p.bg } : undefined} />
-              <span className="block truncate px-1 py-1 text-[0.7rem] font-extrabold">{previews[k] ?? `Page ${k + 1}`}</span>
+              <img src={src} alt="" loading="eager" decoding="async" className={`aspect-[1263/893] w-full bg-[#fffaf0] object-contain ${isCover(src) && !flatGallery ? "p-1" : ""}`} style={isCover(src) && !flatGallery ? { background: p.bg } : undefined} />
+              <span className={`block px-1 py-1.5 text-[0.7rem] font-extrabold leading-tight ${isBundle ? "line-clamp-2 break-words" : "truncate"}`}>{previews[k] ?? `Page ${k + 1}`}</span>
             </button>
           ))}
         </div>

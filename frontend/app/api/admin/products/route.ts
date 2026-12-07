@@ -1,9 +1,8 @@
 import { ObjectId } from "mongodb";
 import { ApiError, filesBucket, getDb } from "@/lib/server/db";
 import { requireAdmin } from "@/lib/server/auth";
-import { cleanProduct, getCatalog, slugify } from "@/lib/server/catalog";
+import { builtInProducts, cleanProduct, getCatalog, slugify } from "@/lib/server/catalog";
 import { body, handler, ok, str } from "@/lib/server/http";
-import { products as seed } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +19,7 @@ export const POST = handler(async (req) => {
   const col = db.collection("products");
   const base = slugify(String(data.title));
   let id = base;
-  for (let n = 2; seed.some((p) => p.id === id) || (await col.findOne({ id })); n++) id = `${base}-${n}`;
+  for (let n = 2; builtInProducts.some((p) => p.id === id) || (await col.findOne({ id })); n++) id = `${base}-${n}`;
   await col.insertOne({ id, ...data, active: data.active !== false, createdAt: new Date() });
   return ok({ id }, 201);
 });
@@ -33,7 +32,7 @@ export const PATCH = handler(async (req) => {
   const data = cleanProduct(b, true);
   const db = await getDb();
   if ("file" in data) await dropOldFile(db, id, (data.file as { id: string } | null)?.id);
-  if (seed.some((p) => p.id === id)) {
+  if (builtInProducts.some((p) => p.id === id)) {
     await db.collection("product_overrides").updateOne({ id }, { $set: data, $setOnInsert: { id } }, { upsert: true });
   } else {
     const r = await db.collection("products").updateOne({ id }, { $set: data });
@@ -46,7 +45,7 @@ export const PATCH = handler(async (req) => {
 export const DELETE = handler(async (req) => {
   await requireAdmin();
   const id = str(new URL(req.url).searchParams.get("id"), 60);
-  if (seed.some((p) => p.id === id)) throw new ApiError(400, "Built-in products can be hidden but not deleted. Untick Visible instead.");
+  if (builtInProducts.some((p) => p.id === id)) throw new ApiError(400, "Built-in products can be hidden but not deleted. Untick Visible instead.");
   const db = await getDb();
   await dropOldFile(db, id, undefined);
   await db.collection("products").deleteOne({ id });

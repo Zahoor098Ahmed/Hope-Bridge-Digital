@@ -35,7 +35,8 @@ export const GET = handler(async (req) => {
     headers: {
       "Content-Type": found.filename.toLowerCase().endsWith(".pdf") ? "application/pdf" : found.filename.toLowerCase().endsWith(".zip") ? "application/zip" : "application/octet-stream",
       "Content-Length": String(found.length),
-      "Content-Disposition": `attachment; filename="${encodeURIComponent(found.filename)}"`,
+      // plain name for old browsers, exact name (spaces and all) for the rest
+      "Content-Disposition": `attachment; filename="${found.filename.replace(/[^ -~]|["\\]/g, "-")}"; filename*=UTF-8''${encodeURIComponent(found.filename)}`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

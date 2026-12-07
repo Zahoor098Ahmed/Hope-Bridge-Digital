@@ -1,12 +1,14 @@
-import { products as seed, type Product, type ProductDetail, type ProductType } from "@/lib/products";
+import { BUNDLE_PRICE, products as seed, retiredProducts, withBundleSavings, type Product, type ProductDetail, type ProductType } from "@/lib/products";
 import { ApiError, getDb } from "./db";
 import { makeLinkToken } from "./auth";
 import { str } from "./http";
 
 export type CatalogProduct = Product & { active: boolean; downloadUrl?: string };
+export const builtInProducts = [...seed, ...retiredProducts];
+const retiredIds = new Set(retiredProducts.map((p) => p.id));
 type Doc = Partial<Product> & { id: string; active?: boolean; downloadUrl?: string };
 
-const TYPES: ProductType[] = ["eBook", "Printable", "Bundle"];
+const TYPES: ProductType[] = ["eBook", "Printable", "Token Economy", "Bundle"];
 const STORES = ["etsy", "gumroad", "payhip", "tpt"] as const;
 
 async function docs(col: string): Promise<Doc[]> {
@@ -24,12 +26,13 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
   try {
     [overrides, custom] = await Promise.all([docs("product_overrides"), docs("products")]);
   } catch {}
-  const base = seed.map((p) => {
+  const base = builtInProducts.map((p) => {
     const o = overrides.find((x) => x.id === p.id);
     return o ? ({ ...p, ...stripUndefined(o) } as CatalogProduct) : ({ ...p, active: true } as CatalogProduct);
   });
   const extra = custom.map((c) => ({ ...(c as Product), custom: true, active: c.active !== false }) as CatalogProduct);
-  return [...base, ...extra].map((p) => ({ ...p, active: p.active !== false }));
+  const catalog = [...base, ...extra].map((p) => ({ ...p, price: p.type === "Bundle" ? BUNDLE_PRICE : p.price, active: !retiredIds.has(p.id) && p.active !== false }));
+  return withBundleSavings(catalog, (p) => p.active);
 }
 
 const stripUndefined = (o: Doc) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));

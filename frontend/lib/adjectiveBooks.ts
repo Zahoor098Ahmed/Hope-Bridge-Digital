@@ -13,9 +13,8 @@ export const adjectiveProducts: Product[] = [
     "bg": "#fdeeb4",
     "pages": "8 e-books · 80 story pages",
     "format": "ZIP of 8 interactive e-books",
-    "look": "screen",
-    "badge": "Save 22%",
-    "image": "/shop/adjectives-complete-set/cover.jpg",
+    "look": "flat",
+    "image": "/shop/adjectives-complete-set/m1.jpg",
     "images": [
       "/shop/adjectives-complete-set/m1.jpg",
       "/shop/adjectives-complete-set/m2.jpg",
@@ -50,10 +49,6 @@ export const adjectiveProducts: Product[] = [
         {
           "q": "What do I get?",
           "a": "One ZIP file with all 8 e-books, named in order. Unzip it and double-click any HTML file to open that book in your browser."
-        },
-        {
-          "q": "Do I save money?",
-          "a": "Yes. The 8 e-books sold one by one come to $31.92. The complete set is $24.99."
         },
         {
           "q": "Do I need an app or internet?",

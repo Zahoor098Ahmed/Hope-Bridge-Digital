@@ -17,6 +17,8 @@ export const POST = handler(async (req) => {
   const cat = await getCatalog();
   const items = ids.map((id) => cat.find((p) => p.id === id && p.active)).filter((p): p is NonNullable<typeof p> => !!p);
   if (items.length !== ids.length) throw new ApiError(400, "One of the items is no longer available.");
+  const pendingBundle = items.find((p) => p.type === "Bundle" && !p.file && !p.downloadUrl);
+  if (pendingBundle) throw new ApiError(409, `${pendingBundle.title} is not available for download yet. Remove it from your cart to continue.`);
   const total = items.reduce((s, p) => s + p.price, 0).toFixed(2);
 
   const db = await getDb();

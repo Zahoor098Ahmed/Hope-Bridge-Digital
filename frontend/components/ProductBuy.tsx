@@ -12,6 +12,11 @@ export function ProductBuy({ p: p0 }: { p: Product }) {
   const [pf, setPf] = useState<Platform>("direct");
   const { add, has, setOpen } = useCart();
   const inCart = has(p.id, pf);
+  const benefits = p.type === "Bundle"
+    ? [p.format, "Instant digital download", "Secure payment on the store"]
+    : p.look === "screen"
+      ? ["Interactive e-book: instant download, nothing is shipped", "Opens in any web browser, no app needed", "Secure payment on the store"]
+      : [p.type === "eBook" ? "Instant digital download" : "Printable PDF: instant download, nothing is shipped", "Print as many copies as you need", "Secure payment on the store"];
 
   return (
     <div className="rounded-[28px] border-2 border-[#10201f] bg-white p-5 shadow-[5px_5px_0_#10201f] sm:p-6">
@@ -46,7 +51,7 @@ export function ProductBuy({ p: p0 }: { p: Product }) {
       )}
 
       <ul className="mt-5 grid gap-2 text-sm font-bold">
-        {(p.look === "screen" ? ["Interactive e-book: instant download, nothing is shipped", "Opens in any web browser, no app needed", "Secure payment on the store"] : [p.type === "eBook" ? "Instant digital download" : "Printable PDF: instant download, nothing is shipped", "Print as many copies as you need", "Secure payment on the store"]).map((t) => (
+        {benefits.filter(Boolean).map((t) => (
           <li key={t} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="shrink-0 text-[#18a57b]" /> {t}</li>
         ))}
       </ul>

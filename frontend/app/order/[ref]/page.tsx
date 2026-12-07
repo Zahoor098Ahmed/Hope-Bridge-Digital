@@ -35,6 +35,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
     const order = await (await getDb()).collection("orders").findOne({ ref });
     if (!order) {
       body = <Notice title="We can't find that order" text="Please check the link in your receipt email, or contact us and we'll help." />;
+    } else if (order.status === "review") {
+      body = <Notice title="PayPal is checking your payment" text="Your files are released once the payment clears. Please don't pay again. Contact us with your order number and we'll help." />;
     } else if (order.status !== "paid") {
       body = <Notice title="Payment not completed" text="This order hasn't been paid, so there is nothing to download yet. You haven't been charged." />;
     } else {
