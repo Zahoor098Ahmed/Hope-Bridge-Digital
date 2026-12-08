@@ -3,10 +3,10 @@ import { ApiError, getDb } from "./db";
 import { makeLinkToken } from "./auth";
 import { str } from "./http";
 
-export type CatalogProduct = Product & { active: boolean; downloadUrl?: string };
+export type CatalogProduct = Product & { active: boolean; downloadUrl?: string; deleted?: boolean };
 export const builtInProducts = [...seed, ...retiredProducts];
 const retiredIds = new Set(retiredProducts.map((p) => p.id));
-type Doc = Partial<Product> & { id: string; active?: boolean; downloadUrl?: string };
+type Doc = Partial<Product> & { id: string; active?: boolean; downloadUrl?: string; deleted?: boolean };
 
 const TYPES: ProductType[] = ["eBook", "Printable", "Token Economy", "Bundle"];
 const STORES = ["etsy", "gumroad", "payhip", "tpt"] as const;
@@ -31,7 +31,7 @@ export async function getCatalog(): Promise<CatalogProduct[]> {
     return o ? ({ ...p, ...stripUndefined(o) } as CatalogProduct) : ({ ...p, active: true } as CatalogProduct);
   });
   const extra = custom.map((c) => ({ ...(c as Product), custom: true, active: c.active !== false }) as CatalogProduct);
-  const catalog = [...base, ...extra].map((p) => ({ ...p, price: p.type === "Bundle" ? BUNDLE_PRICE : p.price, active: !retiredIds.has(p.id) && p.active !== false }));
+  const catalog = [...base, ...extra].map((p) => ({ ...p, price: p.type === "Bundle" ? BUNDLE_PRICE : p.price, active: !retiredIds.has(p.id) && !p.deleted && p.active !== false }));
   return withBundleSavings(catalog, (p) => p.active);
 }
 
@@ -39,7 +39,7 @@ const stripUndefined = (o: Doc) => Object.fromEntries(Object.entries(o).filter((
 
 /** Only the fields visitors may see (no download links). */
 export function publicProduct(p: CatalogProduct): Product {
-  const { downloadUrl, active, file, ...rest } = p; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { downloadUrl, active, file, deleted, ...rest } = p; // eslint-disable-line @typescript-eslint/no-unused-vars
   return rest;
 }
 
@@ -75,8 +75,8 @@ export function cleanProduct(b: Record<string, unknown>, partial: boolean) {
   if (has("badge")) out.badge = str(b.badge, 24);
   if (has("image")) {
     const img = str(b.image, 500);
-    // either a link or a file uploaded through the admin panel
-    if (img && !/^\/api\/media\/[0-9a-f]{24}$/.test(img)) url(img, "The image link");
+    // a link, a file uploaded through the admin panel, or a picture that ships with the website
+    if (img && !/^\/(api\/media\/[0-9a-f]{24}|shop\/[a-z0-9-]+\/[a-z0-9-]+\.(jpg|png|webp)(\?v=\d+)?)$/.test(img)) url(img, "The image link");
     out.image = img;
   }
   if (has("images")) {
@@ -90,6 +90,7 @@ export function cleanProduct(b: Record<string, unknown>, partial: boolean) {
   if (has("facts")) out.facts = (Array.isArray(b.facts) ? b.facts : []).slice(0, 4).map((f) => ({ v: str((f as Record<string, unknown>)?.v, 12), l: str((f as Record<string, unknown>)?.l, 24) })).filter((f) => f.v && f.l);
   if (has("featured")) out.featured = !!b.featured;
   if (has("active")) out.active = !!b.active;
+  if (has("deleted")) out.deleted = !!b.deleted;
   if (has("downloadUrl")) out.downloadUrl = url(b.downloadUrl, "The download link");
   if (has("file")) {
     const f = b.file as Record<string, unknown> | null;

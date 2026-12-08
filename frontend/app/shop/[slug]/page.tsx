@@ -21,7 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getCatalog()).find((x) => x.id === slug && x.active);
   if (!p) return {};
-  return { title: p.title, description: p.blurb, alternates: { canonical: `/shop/${p.id}` }, openGraph: { title: `${p.title} | Hope Bridge Digital`, description: p.blurb, url: `/shop/${p.id}`, type: "website", ...(p.image ? { images: [p.image] } : {}) }, twitter: { card: "summary_large_image", title: p.title, description: p.blurb } };
+  // A book and its printable share a name, so the type keeps their Google titles apart.
+  const title = /e-?book|printable|bundle|kit|pack/i.test(p.title) || p.type === "Token Economy" ? p.title : `${p.title} (${p.type})`;
+  return { title, description: p.blurb, alternates: { canonical: `/shop/${p.id}` }, openGraph: { title: `${p.title} | Hope Bridge Digital`, description: p.blurb, url: `/shop/${p.id}`, type: "website", ...(p.image ? { images: [p.image] } : {}) }, twitter: { card: "summary_large_image", title: p.title, description: p.blurb } };
 }
 
 const steps = [
@@ -61,6 +63,13 @@ export default async function ProductPage({ params }: Props) {
   const img = p.image ? (p.image.startsWith("http") ? p.image : `${siteUrl}${p.image}`) : undefined;
   return (
     <div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [["Home", siteUrl], ["Shop", `${siteUrl}/shop`], [p.title, `${siteUrl}/shop/${p.id}`]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+        }}
+      />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -134,7 +143,7 @@ export default async function ProductPage({ params }: Props) {
       {p.words && p.words.length > 0 && (
         <Section>
           <Container>
-            <SectionHead kicker={isTokenKit ? "Inside the kit" : "Words inside"} title={isTokenKit ? <>Five levels that <span className={emClass}>grow with your child</span></> : <>The little words <span className={emClass}>your child learns</span></>} />
+            <SectionHead kicker={isTokenKit ? "Inside the kit" : p.id.includes("punctuation-") ? "Mark inside" : "Words inside"} title={isTokenKit ? <>Five levels that <span className={emClass}>grow with your child</span></> : p.id.includes("punctuation-") ? <>The mark <span className={emClass}>your child learns</span></> : <>The little words <span className={emClass}>your child learns</span></>} />
             <Reveal>
               <ul className="mx-auto flex max-w-3xl flex-wrap justify-center gap-3">
                 {p.words.map((w, i) => (
@@ -177,10 +186,10 @@ export default async function ProductPage({ params }: Props) {
                 <Reveal key={n} delay={i * 90}>
                   <li className="relative h-full overflow-hidden rounded-[26px] border-2 border-[#10201f] bg-white shadow-[4px_4px_0_#10201f]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/shop/${p.id}/${idx}.jpg?v=3`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[1263/893] w-full border-b-2 border-[#10201f] object-cover" />
+                    <img src={`/shop/${p.id}/${idx}.jpg?v=4`} alt={`${t}: a page from ${p.title}`} loading="lazy" decoding="async" className="aspect-[1263/893] w-full border-b-2 border-[#10201f] object-cover" />
                     <div className="p-5" style={{ background: tints[i] }}>
-                      <h3 className="flex items-center gap-2.5 font-display text-xl"><span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] text-base text-white">{n}</span>{t}</h3>
-                      <p className="mt-1 font-medium text-[#1b3b3f]">{x}</p>
+                      <h3 className="flex items-center gap-2.5 font-display text-xl"><span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] text-base text-white">{n}</span>{n === "3" && /^grammar-(nouns|punctuation)-/.test(p.id) ? "Cut out the cards" : t}</h3>
+                      <p className="mt-1 font-medium text-[#1b3b3f]">{n === "3" && /^grammar-(nouns|punctuation)-/.test(p.id) ? "Thirty cards in total, three for every fill-in page. The setup steps are printed on the same sheet." : x}</p>
                     </div>
                   </li>
                 </Reveal>

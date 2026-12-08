@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -60,6 +61,8 @@ const JourneyPath = dynamic(() => import("@/components/JourneyPath").then((m) =>
 const Approach = dynamic(() => import("@/components/Approach").then((m) => m.Approach));
 const Shop = dynamic(() => import("@/components/Shop").then((m) => m.Shop));
 const StartWhere = dynamic(() => import("@/components/StartWhere").then((m) => m.StartWhere));
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const tickerItems = [
   { label: "English", icon: Globe, tint: "#4f7bff" },
@@ -187,7 +190,7 @@ export default function Home() {
         data={{
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", "@id": `${siteUrl}/#org`, name: site.name, url: siteUrl, logo: `${siteUrl}/hope-bridge-logo.png`, description: site.description, email: site.email },
+            { "@type": "Organization", "@id": `${siteUrl}/#org`, name: site.name, alternateName: "Hope Bridge", url: siteUrl, logo: `${siteUrl}/logo-512.png`, slogan: site.tagline, description: site.description, email: site.email, knowsAbout: ["Autism", "Augmentative and alternative communication", "Speech and language development", "Special education", "Token economy"] },
             { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: site.name, description: site.description, publisher: { "@id": `${siteUrl}/#org` }, inLanguage: "en" },
             ...apps.map((a) => ({
               "@type": "SoftwareApplication",

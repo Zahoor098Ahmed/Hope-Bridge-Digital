@@ -12,7 +12,7 @@ type Row = Record<string, any>;
 type Data = { stats: Record<string, number>; contacts: Row[]; subscribers: Row[]; orders: Row[] };
 type Prod = {
   id: string; title: string; price: number; active: boolean; downloadUrl?: string; type: "eBook" | "Printable" | "Token Economy" | "Bundle";
-  blurb: string; emoji: string; bg: string; pages: string; format: string; badge?: string; image?: string; featured?: boolean; custom?: boolean; file?: { id: string; name: string; size: number; kind?: "pdf" | "zip"; pages?: number | null; uploadedAt?: string | null } | null;
+  blurb: string; emoji: string; bg: string; pages: string; format: string; badge?: string; image?: string; featured?: boolean; custom?: boolean; deleted?: boolean; file?: { id: string; name: string; size: number; kind?: "pdf" | "zip"; pages?: number | null; uploadedAt?: string | null } | null;
   sold: { etsy?: string; gumroad?: string; payhip?: string; tpt?: string };
   details?: { description: string; includes: string[]; forWho: string[]; previews: string[]; faq: { q: string; a: string }[] };
 };
@@ -288,7 +288,7 @@ function Overview({ data, status, go, products }: { data: Data; status: Status |
         <Stat label="Revenue" value={money(s.revenue)} icon={ShoppingBag} tone="#c8f7e1" hint={`${s.paidOrders} paid orders`} />
         <Stat label="New messages" value={s.newMessages} icon={Inbox} tone="#fde1f8" hint={`${s.messages} in total`} />
         <Stat label="Subscribers" value={s.subscribers} icon={Users} tone="#fdeeb4" />
-        <Stat label="Products" value={products.length} icon={Package} tone="#dcd6ff" hint={`${products.filter((p) => p.active).length} visible`} />
+        <Stat label="Products" value={products.filter((p) => !p.deleted).length} icon={Package} tone="#dcd6ff" hint={`${products.filter((p) => p.active).length} visible`} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
@@ -451,7 +451,7 @@ function Orders({ rows }: { rows: Row[] }) {
 }
 
 const blank = (): Prod => ({
-  id: "", title: "", price: 5, active: true, type: "Printable", blurb: "", emoji: "📘", bg: "#fdeeb4", pages: "", format: "PDF · Print at home",
+  id: "", title: "", price: 1, active: true, type: "Printable", blurb: "", emoji: "📘", bg: "#fdeeb4", pages: "", format: "PDF · Print at home",
   badge: "", image: "", featured: false, downloadUrl: "", sold: {},
   details: { description: "", includes: [], forWho: [], previews: ["Cover", "Page 1", "Page 2", "Page 3"], faq: [] },
 });
@@ -463,7 +463,9 @@ function Products({ prods, reload, flash }: { prods: Prod[]; reload: () => Promi
   const [isNew, setIsNew] = useState(false);
   const [q, setQ] = useState("");
 
-  const list = prods.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
+  const [showDeleted, setShowDeleted] = useState(false);
+  const gone = prods.filter((p) => p.deleted).length;
+  const list = prods.filter((p) => !!p.deleted === showDeleted && p.title.toLowerCase().includes(q.toLowerCase()));
 
   function openEdit(p: Prod) {
     // fill the detail-page fields from the built-in copy so they can be edited
@@ -477,14 +479,19 @@ function Products({ prods, reload, flash }: { prods: Prod[]; reload: () => Promi
     if (r.ok) { flash(p.active ? "Hidden from the shop" : "Now visible"); reload(); }
   }
   async function remove(p: Prod) {
-    if (!confirm(`Delete "${p.title}"? This cannot be undone.`)) return;
+    if (!confirm(`Delete "${p.title}"? It leaves the website straight away. You can restore it from the Deleted list.`)) return;
     const r = await fetch(`/api/admin/products?id=${p.id}`, { method: "DELETE" });
     if (r.ok) { flash("Product deleted"); reload(); } else flash((await r.json()).error);
+  }
+  async function restore(p: Prod) {
+    const r = await fetch("/api/admin/products", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, deleted: false }) });
+    if (r.ok) { flash("Product restored"); reload(); } else flash((await r.json()).error);
   }
 
   return (
     <div>
       <Toolbar q={q} setQ={setQ}>
+        {(gone > 0 || showDeleted) && <button onClick={() => setShowDeleted(!showDeleted)} className="min-h-10 cursor-pointer rounded-lg border border-[#10201f]/20 bg-white px-4 text-sm font-bold">{showDeleted ? "← Back to products" : `Deleted (${gone})`}</button>}
         <button onClick={() => { setEdit(blank()); setIsNew(true); }} className="ml-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#ff6b4a] px-4 text-sm font-extrabold text-white"><Plus size={16} /> Add product</button>
       </Toolbar>
       <p className="mb-4 text-sm font-semibold text-[#10201f]/65">Products you add or edit here appear on the website straight away (landing page, /shop and their own page).</p>
@@ -498,17 +505,21 @@ function Products({ prods, reload, flash }: { prods: Prod[]; reload: () => Promi
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{p.title}</p>
-                <div className="mt-1 flex flex-wrap gap-1.5"><Pill tone="#e4deff">{p.type}</Pill>{p.custom && <Pill tone="#c8f7e1">Added by you</Pill>}{p.featured && <Pill tone="#ffe45e">Featured</Pill>}{!p.active && <Pill tone="#ffe3cf">Hidden</Pill>}</div>
+                <div className="mt-1 flex flex-wrap gap-1.5"><Pill tone="#e4deff">{p.type}</Pill>{p.custom && <Pill tone="#c8f7e1">Added by you</Pill>}{p.featured && <Pill tone="#ffe45e">Featured</Pill>}{p.deleted ? <Pill tone="#ffe3cf">Deleted</Pill> : !p.active && <Pill tone="#ffe3cf">Hidden</Pill>}</div>
               </div>
               <b className="font-display text-xl">{money(p.price)}</b>
             </div>
             <p className="mb-3 line-clamp-2 text-sm font-semibold text-[#10201f]/65">{p.blurb}</p>
             <p className="mb-4 text-xs font-bold text-[#10201f]/50">{p.file ? `✓ File: ${p.file.name}` : p.downloadUrl ? "✓ Download link set" : "⚠ No download file yet"} · Sold on: {["Here", ...Object.keys(p.sold).map((k) => ({ etsy: "Etsy", gumroad: "Gumroad", tpt: "TpT" }[k] ?? k))].join(", ")}</p>
             <div className="mt-auto flex flex-wrap gap-2">
+              {p.deleted ? (
+                <button onClick={() => restore(p)} className="min-h-9 cursor-pointer rounded-lg bg-[#10201f] px-4 text-sm font-extrabold text-white">Restore</button>
+              ) : <>
               <button onClick={() => openEdit(p)} className="min-h-9 cursor-pointer rounded-lg bg-[#10201f] px-4 text-sm font-extrabold text-white">Edit</button>
               <button onClick={() => toggle(p)} className="min-h-9 cursor-pointer rounded-lg border border-[#10201f]/20 px-3 text-sm font-bold">{p.active ? "Hide" : "Show"}</button>
               <a href={`/shop/${p.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center rounded-lg border border-[#10201f]/20 px-3 text-sm font-bold no-underline">View ↗</a>
-              {p.custom && <button onClick={() => remove(p)} aria-label={`Delete ${p.title}`} className="ml-auto grid size-9 cursor-pointer place-items-center rounded-lg border border-[#c2410c]/40 text-[#c2410c]"><Trash2 size={15} /></button>}
+              <button onClick={() => remove(p)} aria-label={`Delete ${p.title}`} className="ml-auto grid size-9 cursor-pointer place-items-center rounded-lg border border-[#c2410c]/40 text-[#c2410c]"><Trash2 size={15} /></button>
+              </>}
             </div>
           </div>
         ))}

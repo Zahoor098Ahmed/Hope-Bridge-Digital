@@ -41,18 +41,24 @@ export const PATCH = handler(async (req) => {
   return ok();
 });
 
-/** Delete a custom product. Built-in products can only be hidden (untick Visible). */
+/**
+ * Delete a product: it leaves the website at once and can no longer be bought.
+ * It is only marked as deleted, so it can be restored and earlier buyers can still download their file.
+ */
 export const DELETE = handler(async (req) => {
   await requireAdmin();
   const id = str(new URL(req.url).searchParams.get("id"), 60);
-  if (builtInProducts.some((p) => p.id === id)) throw new ApiError(400, "Built-in products can be hidden but not deleted. Untick Visible instead.");
   const db = await getDb();
-  await dropOldFile(db, id, undefined);
-  await db.collection("products").deleteOne({ id });
+  if (builtInProducts.some((p) => p.id === id)) {
+    await db.collection("product_overrides").updateOne({ id }, { $set: { deleted: true }, $setOnInsert: { id } }, { upsert: true });
+  } else {
+    const r = await db.collection("products").updateOne({ id }, { $set: { deleted: true } });
+    if (!r.matchedCount) throw new ApiError(404, "Product not found.");
+  }
   return ok();
 });
 
-/** Remove the previously stored file when a product's file is replaced, removed or the product is deleted. */
+/** Remove the previously stored file when a product's file is replaced or removed. */
 async function dropOldFile(db: Awaited<ReturnType<typeof getDb>>, id: string, keepId: string | undefined) {
   const doc = (await db.collection("product_overrides").findOne({ id })) ?? (await db.collection("products").findOne({ id }));
   const old = (doc?.file as { id?: string } | null | undefined)?.id;

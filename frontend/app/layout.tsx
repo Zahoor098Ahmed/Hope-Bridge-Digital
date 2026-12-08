@@ -15,13 +15,15 @@ const nunito = Nunito({ subsets: ["latin"], weight: ["400", "500", "600", "700",
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  alternates: { canonical: "/" },
   title: {
-    default: `${site.name} | Apps for autistic children and their families`,
+    default: `${site.name} | Apps and books for autistic children`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
-  keywords: ["autism app", "AAC app", "Arabic AAC", "Arabic autism app", "speech delay", "special education", "attention training", "Angel Talk", "BloomLearn", "Bloom Focus"],
+  keywords: ["autism app", "AAC app", "Arabic AAC", "Arabic autism app", "speech delay", "special education", "attention training", "Angel Talk", "BloomLearn", "Bloom Focus", "token economy", "grammar printables", "autism e-books", "Hope Bridge", "Hope Bridge Digital"],
+  applicationName: site.name,
+  // Paste the code from Google Search Console into GOOGLE_SITE_VERIFICATION to prove you own the site.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   openGraph: {
     title: site.name,
     description: site.description,

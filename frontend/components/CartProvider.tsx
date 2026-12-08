@@ -41,8 +41,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const run = () => fetch("/api/products", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d) { setCatalog(d.products as Product[]); setLoaded(true); } })
-      .catch(() => {});
+      .then((d) => { if (d) setCatalog(d.products as Product[]); })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
     const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
     const h = idle ? idle(run, { timeout: 2500 }) : window.setTimeout(run, 1200);
     return () => (idle ? (window as unknown as { cancelIdleCallback: (n: number) => void }).cancelIdleCallback(h) : window.clearTimeout(h));

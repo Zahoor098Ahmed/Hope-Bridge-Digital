@@ -5,9 +5,9 @@ import { ShopCatalog } from "@/components/ShopCatalog";
 import { platforms, type Platform } from "@/lib/products";
 
 export const metadata: Metadata = {
-  title: "Shop: eBooks & printables",
+  title: "Shop: eBooks, printables & token kits",
   alternates: { canonical: "/shop" },
-  description: "Print-and-play story books, token economy tools and more. eBooks and printables from Hope Bridge Digital, also on Etsy, Gumroad, Payhip and Teachers Pay Teachers.",
+  description: "Grammar e-books, print-and-play story books, token economy kits and bundles from Hope Bridge Digital, for home, school and therapy.",
 };
 
 export default function ShopPage() {

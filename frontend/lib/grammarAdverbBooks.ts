@@ -13,7 +13,7 @@ const specs: Spec[] = [
   { key: "degree", label: "Degree", sub: "Very, Too, Almost", words: ["very", "too", "almost", "enough", "a little"], tint: "#ffe9d6", rule: "Adverbs of degree tell us how much: very, too, almost, enough and a little." },
   { key: "interrogative", label: "Interrogative", sub: "Omar Asks!", words: ["Where", "When", "Why", "How"], tint: "#fbe0f4", rule: "Question words help us ask. Where asks about a place, when about a time, why about a reason, and how about the way." },
   { key: "relative", label: "Relative", sub: "The Place Where We Play", words: ["where", "when", "why"], tint: "#ffe0e0", rule: "Relative adverbs join two ideas. We use where for a place, when for a time, and why for a reason." },
-  { key: "reason-purpose", label: "Reason and Purpose", sub: "Why? Because!", words: ["so", "because"], tint: "#e6f4c8", rule: "Reason words tell us why something happens. We say so before what happens next, and because before the reason." },
+  { key: "reason-purpose", label: "Reason/Purpose", sub: "Why? Because!", words: ["so", "because"], tint: "#e6f4c8", rule: "Reason words tell us why something happens. We say so before what happens next, and because before the reason." },
 ];
 
 const faq = [

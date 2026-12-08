@@ -324,7 +324,7 @@ export function Shop({ limit }: { limit?: number } = {}) {
     return () => io.disconnect();
   }, []);
 
-  const { catalog: shown } = useCart();
+  const { catalog: shown, loaded } = useCart();
   const [seed, setSeed] = useState(0);
   useEffect(() => setSeed(newSeed()), []);
   const filtered = shown.filter((p) => matchesShopType(p, f) && (f !== "Bundle" || matchesBundleFilter(p, bundleFilter)));
@@ -367,11 +367,16 @@ export function Shop({ limit }: { limit?: number } = {}) {
       {f === "Bundle" && (
         <>
           <BundleFilters value={bundleFilter} onChange={setBundleFilter} />
-          <BundleShowcase key={bundleFilter} bundles={list} />
+          <div className={loaded ? "" : "invisible"}><BundleShowcase key={bundleFilter} bundles={list} /></div>
         </>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* the bundles are also featured on the first tab, so visitors see them without choosing "Bundles" */}
+      {f === "All" && (
+        <div className={loaded ? "" : "invisible"}><BundleShowcase bundles={shown.filter((p) => p.type === "Bundle")} /></div>
+      )}
+
+      <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${loaded ? "" : "invisible"}`}>
         {list.map((p, i) => (
           <ProductCard key={p.id} p={p} i={i} on={on} />
         ))}

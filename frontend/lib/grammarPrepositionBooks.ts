@@ -7,8 +7,8 @@ type Spec = { key: string; label: string; sub: string; words: string[]; tint: st
 
 const specs: Spec[] = [
   { key: "agent", label: "Agent", sub: "Who Did It?", words: ["by"], tint: "#e4deff", rule: "We use by to tell who does the action: The kite is flown by Sara." },
-  { key: "cause-reason", label: "Cause and Reason", sub: "Because of the Rain", words: ["because of", "for"], tint: "#d9f3ff", rule: "Because of and for tell us the reason. We say because of the rain, and thank you for the ball." },
-  { key: "direction-movement", label: "Direction and Movement", sub: "Over, Into, Across!", words: ["into", "out of", "over", "across", "to"], tint: "#d8f5e3", rule: "Prepositions of direction tell us where something moves: into, out of, over, across or to." },
+  { key: "cause-reason", label: "Cause/Reason", sub: "Because of the Rain", words: ["because of", "for"], tint: "#d9f3ff", rule: "Because of and for tell us the reason. We say because of the rain, and thank you for the ball." },
+  { key: "direction-movement", label: "Direction/Movement", sub: "Over, Into, Across!", words: ["into", "out of", "over", "across", "to"], tint: "#d8f5e3", rule: "Prepositions of direction tell us where something moves: into, out of, over, across or to." },
   { key: "instrument", label: "Instrument", sub: "With a Spoon, by Bus!", words: ["with", "by"], tint: "#ffe9d6", rule: "We use with for the thing we use (with a spoon), and by for how we travel (by bus)." },
   { key: "place", label: "Place", sub: "Mano Hides!", words: ["in", "on", "under", "behind"], tint: "#fbe0f4", rule: "Prepositions of place tell us where something is: in, on, under or behind." },
   { key: "time", label: "Time", sub: "Time for Fun!", words: ["at", "on", "in"], tint: "#fdeeb4", rule: "Prepositions of time tell us when. We say at for a clock time and at night, on for days, and in for parts of the day and seasons." },

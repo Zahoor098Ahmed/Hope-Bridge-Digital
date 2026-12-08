@@ -51,7 +51,7 @@ export function ShopCatalog() {
   const [bundleFilter, setBundleFilter] = useState<BundleFilter>("all");
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>("featured");
 
-  const { catalog } = useCart();
+  const { catalog, loaded } = useCart();
   const [seed, setSeed] = useState(0);
   const [ready, setReady] = useState(false);
   const loadedUrls = useRef<Set<string>>(new Set());
@@ -145,11 +145,12 @@ export function ShopCatalog() {
       {type === "Bundle" && (
         <>
           <BundleFilters value={bundleFilter} onChange={setBundleFilter} />
-          {!q.trim() && <BundleShowcase key={bundleFilter} bundles={list} />}
+          {loaded && !q.trim() && <BundleShowcase key={bundleFilter} bundles={list} />}
         </>
       )}
 
-      {!ready ? (
+      {/* wait for the live catalogue so deleted or hidden products never flash up */}
+      {!ready || !loaded ? (
         <div>
           <div className="mb-5 flex items-center gap-2.5 text-sm font-extrabold text-[#10201f]" role="status" aria-live="polite">
             <span className="inline-flex size-7 items-center justify-center rounded-full border-2 border-[#10201f] bg-[#ffe45e] shadow-[2px_2px_0_#10201f]">
