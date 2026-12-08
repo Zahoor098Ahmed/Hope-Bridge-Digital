@@ -94,7 +94,7 @@ export function notifySubscriber(email: string) {
     subject: `Welcome to ${site.name}`,
     html: shell(
       "You're on the list 🎉",
-      `<p style="font-size:15px;line-height:1.55">Thanks for joining. We'll send the occasional free printable and news about our apps. No spam, and you can unsubscribe any time by replying to this email.</p>`,
+      `<p style="font-size:15px;line-height:1.55">Thanks for joining. We'll send occasional news about our shop and apps. No spam, and you can unsubscribe any time by replying to this email.</p>`,
     ),
   });
   sendEmail({ to: notifyList(), subject: "New newsletter subscriber", html: shell("New subscriber", `<p>${esc(email)}</p>`) });

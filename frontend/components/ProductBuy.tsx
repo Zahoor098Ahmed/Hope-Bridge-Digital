@@ -12,11 +12,12 @@ export function ProductBuy({ p: p0 }: { p: Product }) {
   const [pf, setPf] = useState<Platform>("direct");
   const { add, has, setOpen } = useCart();
   const inCart = has(p.id, pf);
+  const payment = pf === "direct" ? "Secure payment with PayPal" : `Secure payment on ${platforms[pf].name}`;
   const benefits = p.type === "Bundle"
-    ? [p.format, "Instant digital download", "Secure payment on the store"]
+    ? [p.format, "Instant digital download", payment]
     : p.look === "screen"
-      ? ["Interactive e-book: instant download, nothing is shipped", "Opens in any web browser, no app needed", "Secure payment on the store"]
-      : [p.type === "eBook" ? "Instant digital download" : "Printable PDF: instant download, nothing is shipped", "Print as many copies as you need", "Secure payment on the store"];
+      ? ["Interactive e-book: instant download, nothing is shipped", "Opens in any web browser, no app needed", payment]
+      : [p.type === "eBook" ? "Instant digital download" : "Printable PDF: instant download, nothing is shipped", "Print as many copies as you need", payment];
 
   return (
     <div className="rounded-[28px] border-2 border-[#10201f] bg-white p-5 shadow-[5px_5px_0_#10201f] sm:p-6">
@@ -25,10 +26,14 @@ export function ProductBuy({ p: p0 }: { p: Product }) {
         <span className="text-sm font-bold text-[#1b3b3f]">{platforms[pf].note}</span>
       </div>
 
-      <p className="mt-5 mb-2 text-xs font-extrabold tracking-[0.16em] uppercase">Choose your store</p>
-      <div className="flex flex-wrap gap-2">
-        {avail.map((k) => <PlatformPill key={k} p={k} active={pf === k} onClick={() => setPf(k)} />)}
-      </div>
+      {avail.length > 1 && (
+        <>
+          <p className="mt-5 mb-2 text-xs font-extrabold tracking-[0.16em] uppercase">Choose your store</p>
+          <div className="flex flex-wrap gap-2">
+            {avail.map((k) => <PlatformPill key={k} p={k} active={pf === k} onClick={() => setPf(k)} />)}
+          </div>
+        </>
+      )}
 
       <button
         type="button"

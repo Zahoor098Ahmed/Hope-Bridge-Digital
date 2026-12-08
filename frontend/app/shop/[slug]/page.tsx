@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const steps = [
-  ["Pick your store", "Choose Etsy, Gumroad, Payhip or Teachers Pay Teachers and add the product to your cart."],
-  ["Download instantly", "Checkout on the store. Your files arrive straight away, no waiting."],
+  ["Pay with PayPal", "Add it to your cart and check out securely. No account needed."],
+  ["Download instantly", "Your download link appears right after payment and is also sent by email."],
   ["Print and start", "Print at home or school, follow the quick-start guide and begin."],
 ];
 const screenSteps = [
@@ -37,7 +37,7 @@ const screenSteps = [
   ["Open and read together", "Double-click the file to open it in your browser. Read each page, then tap or drag the right word."],
 ];
 const bundleSteps = [
-  ["Add the bundle to your cart", "Choose your store and check out."],
+  ["Add the bundle to your cart", "Check out securely with PayPal."],
   ["Download your files", "Open your download link after checkout."],
   ["Unzip and explore", "Open the included files to start using the resources."],
 ];

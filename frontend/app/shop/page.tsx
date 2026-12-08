@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Section, emClass, h1Class } from "@/components/ui";
 import { ShopCatalog } from "@/components/ShopCatalog";
-import { platforms, type Platform } from "@/lib/products";
+import { platforms, storeLinks } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Shop: eBooks, printables & token kits",
@@ -28,16 +28,16 @@ export default function ShopPage() {
             Books &amp; <span className={emClass}>printables</span>
           </h1>
           <p className="mt-4 max-w-[640px] text-lg font-semibold text-ink-soft">
-            Print-and-play story books that teach little words, plus token economy tools, made by our team. Add them to your cart and pay securely with PayPal, or buy on the store you prefer.
+            Print-and-play story books that teach little words, plus token economy tools, made by our team. Add them to your cart, pay securely with PayPal and download straight away.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          {storeLinks.length > 0 && <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="text-sm font-extrabold">Also on</span>
-            {(Object.keys(platforms) as Platform[]).map((k) => (
+            {storeLinks.map((k) => (
               <a key={k} href={platforms[k].storeUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-[#10201f] px-4 py-1.5 text-sm font-extrabold no-underline shadow-[3px_3px_0_#10201f] transition hover:-translate-y-0.5" style={{ background: platforms[k].color, color: platforms[k].ink }}>
                 {platforms[k].name}
               </a>
             ))}
-          </div>
+          </div>}
         </Container>
       </section>
       <Section className="pt-6!">

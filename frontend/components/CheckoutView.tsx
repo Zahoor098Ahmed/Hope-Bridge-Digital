@@ -155,7 +155,9 @@ export function CheckoutView() {
               <div>
                 <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold">
                   <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[#ff6b4a]" />
-                  <span>I understand these are digital downloads for personal, home or classroom use, and I won&apos;t resell or share the files.</span>
+                  <span>I understand these are digital downloads for personal, home or classroom use, and I won&apos;t resell or share the files. I agree to the{" "}
+                    <Link href="/terms" target="_blank" className="font-extrabold underline">terms</Link> and{" "}
+                    <Link href="/refunds" target="_blank" className="font-extrabold underline">refund policy</Link>.</span>
                 </label>
                 {tried && errs.agree && <p role="alert" className="mt-1 text-xs font-extrabold text-[#c2410c]">{errs.agree}</p>}
               </div>

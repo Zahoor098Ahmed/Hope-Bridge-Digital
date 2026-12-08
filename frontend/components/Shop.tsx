@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Check, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, Loader2, Pause, Play, Printer } from "lucide-react";
-import { matchesBundleFilter, matchesShopType, money, platforms, platformsOf, type BundleFilter, type Platform, type Product, type ProductType } from "@/lib/products";
+import { matchesBundleFilter, matchesShopType, money, platforms, platformsOf, storeLinks, type BundleFilter, type Platform, type Product, type ProductType } from "@/lib/products";
 import { useCart, useLiveProduct } from "./CartProvider";
 import { newSeed, shuffled } from "@/lib/shuffle";
 
@@ -174,11 +174,13 @@ export function ProductCard({ p: p0, i, on }: { p: Product; i: number; on: boole
       <Link href={`/shop/${p.id}`} aria-label={`View ${p.title}`} className="block no-underline"><Cover p={p} eager={i < 6} /></Link>
       <h3 className="mt-4 font-display text-[1.2rem] leading-tight"><Link href={`/shop/${p.id}`} className="text-inherit no-underline hover:underline">{p.title}</Link></h3>
       <p className="mt-1 text-[0.85rem] font-semibold text-[#10201f]/60">{p.type} · {p.pages}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        {avail.map((k) => (
-          <PlatformPill key={k} p={k} active={pf === k} onClick={() => setPf(k)} />
-        ))}
-      </div>
+      {avail.length > 1 && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {avail.map((k) => (
+            <PlatformPill key={k} p={k} active={pf === k} onClick={() => setPf(k)} />
+          ))}
+        </div>
+      )}
 
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">
         <span className="font-display text-[1.5rem] leading-none">{money(p.price)}</span>
@@ -333,9 +335,9 @@ export function Shop({ limit }: { limit?: number } = {}) {
   return (
     <div ref={ref}>
       {/* where to buy */}
-      <div className="mb-8 flex flex-wrap items-center gap-3">
+      {storeLinks.length > 0 && <div className="mb-8 flex flex-wrap items-center gap-3">
         <span className="text-sm font-extrabold">Also find us on</span>
-        {(Object.keys(platforms) as Platform[]).map((k) => (
+        {storeLinks.map((k) => (
           <a
             key={k}
             href={platforms[k].storeUrl}
@@ -348,7 +350,7 @@ export function Shop({ limit }: { limit?: number } = {}) {
             <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </a>
         ))}
-      </div>
+      </div>}
 
       <div role="group" aria-label="Filter products" className="mb-6 flex flex-wrap gap-2">
         {FILTERS.map((x) => (

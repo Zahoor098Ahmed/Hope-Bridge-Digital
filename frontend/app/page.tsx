@@ -333,8 +333,7 @@ export default function Home() {
       <Section id="shop">
         <Container className="-mt-6 md:-mt-10">
           <SectionHead size="xl" index="02" kicker="Books &amp; printables" title={<>Tools for <span className={emClass}>token economy</span> and calm routines</>}>
-            eBooks and printable packs made by our team, also sold on Etsy, Gumroad, Payhip and Teachers Pay Teachers. Add them to your cart and
-            check out with the store you prefer.
+            eBooks, printables and token economy kits made by our team. Add them to your cart, pay securely with PayPal and download straight away.
           </SectionHead>
           <Shop limit={4} />
         </Container>

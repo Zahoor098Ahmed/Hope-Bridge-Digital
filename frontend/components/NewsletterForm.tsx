@@ -36,7 +36,7 @@ export function NewsletterForm({ source = "footer" }: { source?: string }) {
   return (
     <form onSubmit={onSubmit} className="w-full max-w-[420px]">
       <label htmlFor="nl-email" className="mb-2 block text-[0.74rem] font-extrabold tracking-[0.2em] text-white/45 uppercase">
-        Free printables &amp; updates
+        News &amp; updates
       </label>
       <div className="flex gap-2">
         <input

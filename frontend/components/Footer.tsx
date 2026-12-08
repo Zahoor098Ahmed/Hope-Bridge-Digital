@@ -122,6 +122,11 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-7 text-[0.84rem] text-white/65">
           <p>© {new Date().getFullYear()} {site.name}. Made with care for every child.</p>
+          <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/privacy" className={linkClass}>Privacy</Link>
+            <Link href="/terms" className={linkClass}>Terms</Link>
+            <Link href="/refunds" className={linkClass}>Refunds</Link>
+          </nav>
           <a
             href="#main"
             className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.08] px-4 py-2 text-xs font-extrabold tracking-wide text-white no-underline backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#ffe45e]/80 hover:bg-[#ffe45e] hover:text-[#1b3b3f] hover:shadow-[0_10px_24px_-6px_rgba(255,228,94,0.45)] active:scale-95"

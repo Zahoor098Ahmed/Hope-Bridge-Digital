@@ -42,6 +42,9 @@ export const platforms: Record<Platform, { name: string; short: string; color: s
   tpt: { name: "Teachers Pay Teachers", short: "TpT", color: "#3fbf8f", ink: "#10201f", storeUrl: "https://www.teacherspayteachers.com/", note: "Classroom licence available" },
 };
 
+/** Outside stores with a real shop page. A bare homepage is not shown to visitors: put your own store address in `storeUrl` above. */
+export const storeLinks = (Object.keys(platforms) as Platform[]).filter((k) => k !== "direct" && new URL(platforms[k].storeUrl).pathname.length > 1);
+
 export type Product = {
   id: string;
   title: string;

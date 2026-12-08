@@ -622,27 +622,33 @@ function FileUpload({ value, onChange }: { value: Prod["file"]; onChange: (f: Pr
     return () => { window.removeEventListener("dragover", stop); window.removeEventListener("drop", stop); };
   }, []);
 
-  function send(f: File | undefined) {
+  async function send(f: File | undefined) {
     if (!f) return;
     if (!/\.(pdf|zip)$/i.test(f.name) && !/pdf|zip/.test(f.type)) return setMsg("Please drop a PDF or ZIP file.");
     if (f.size > 25 * 1024 * 1024) return setMsg(`That file is ${size(f.size)}. The limit is 25 MB.`);
     setMsg("");
     setPct(0);
-    const fd = new FormData();
-    fd.append("file", f);
-    const x = new XMLHttpRequest(); // XHR gives us an upload progress bar
-    x.open("POST", "/api/admin/upload-file");
-    x.upload.onprogress = (e) => e.lengthComputable && setPct(Math.round((e.loaded / e.total) * 100));
-    x.onload = () => {
+    // Hosting limits one request to about 4.5 MB, so the file goes up in 3 MB pieces.
+    const PIECE = 3 * 1024 * 1024, parts = Math.max(1, Math.ceil(f.size / PIECE)), uploadId = crypto.randomUUID();
+    try {
+      for (let part = 0; part < parts; part++) {
+        const fd = new FormData();
+        fd.append("file", f.slice(part * PIECE, (part + 1) * PIECE), f.name);
+        fd.append("name", f.name);
+        fd.append("uploadId", uploadId);
+        fd.append("part", String(part));
+        fd.append("parts", String(parts));
+        const r = await fetch("/api/admin/upload-file", { method: "POST", body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Upload failed.");
+        if (j.file) onChange(j.file);
+        else setPct(Math.round(((part + 1) / parts) * 100));
+      }
+    } catch (x) {
+      setMsg(x instanceof TypeError ? "Upload failed. Check your connection." : x instanceof Error ? x.message : "Upload failed.");
+    } finally {
       setPct(null);
-      try {
-        const j = JSON.parse(x.responseText);
-        if (x.status >= 200 && x.status < 300) onChange(j.file);
-        else setMsg(j.error || "Upload failed.");
-      } catch { setMsg("Upload failed."); }
-    };
-    x.onerror = () => { setPct(null); setMsg("Upload failed. Check your connection."); };
-    x.send(fd);
+    }
   }
 
   const input = (
