@@ -61,6 +61,7 @@ const JourneyPath = dynamic(() => import("@/components/JourneyPath").then((m) =>
 const Approach = dynamic(() => import("@/components/Approach").then((m) => m.Approach));
 const Shop = dynamic(() => import("@/components/Shop").then((m) => m.Shop));
 const StartWhere = dynamic(() => import("@/components/StartWhere").then((m) => m.StartWhere));
+const ReviewsSection = dynamic(() => import("@/components/ReviewsSection").then((m) => m.ReviewsSection));
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -465,13 +466,29 @@ export default function Home() {
         </Container>
       </Section>
 
+      {/* ───────────── Community reviews ───────────── */}
+      <Section id="reviews">
+        <Container>
+          <SectionHead
+            size="xl"
+            index="09"
+            kicker="Reviews and ratings"
+            className="mb-8 md:mb-10"
+            title={<>Reviews &amp; ratings. <span className={emClass}>Across our apps and books.</span></>}
+          >
+            Review cards for families, professionals, clinics and readers.
+          </SectionHead>
+          <ReviewsSection />
+        </Container>
+      </Section>
+
       {/* ───────────── Contact ───────────── */}
       <Section id="contact" tone="alt" className="isolate overflow-hidden">
         <ContactDecorations />
         <Container>
           <SectionHead
             size="xl"
-            index="09"
+            index="10"
             kicker="Contact"
             className="mb-2 md:mb-4"
             title={
