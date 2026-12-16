@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { site } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
 
 // Email goes through Resend's HTTP API (no extra package). If RESEND_API_KEY is not set,
 // emails are skipped silently so the site keeps working during development.
@@ -141,6 +141,27 @@ export function notifyOrder(o: OrderMail) {
       "New paid order",
       `<table>${row("Order", esc(o.ref))}${row("Buyer", esc(`${o.buyerName || ""} ${o.buyerEmail || ""}`.trim() || "—"))}${row("Total", money(o.total))}</table>
       <ul>${o.items.map((i) => `<li>${esc(i.title)} · ${money(i.price)}</li>`).join("")}</ul>`,
+    ),
+  });
+}
+
+export function notifyFree(o: { email: string; name: string; title: string; url: string | null; viewUrl: string }) {
+  sendEmail({
+    to: o.email,
+    replyTo: site.email,
+    subject: `Your free download: ${o.title}`,
+    html: shell(
+      `Thank you, ${o.name.split(" ")[0]}!`,
+      `<p style="font-size:15px;line-height:1.6">Thanks for choosing <b>${esc(o.title)}</b>. Your free book is ready.</p>
+      ${o.url ? `<p style="margin:20px 0"><a href="${esc(o.url)}" style="display:inline-block;background:#ff6b4a;color:#fff;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:999px">Download your book</a></p>` : ""}
+      <p><a href="${esc(o.viewUrl)}" style="color:#ee5a33">Open your download page</a></p>
+      <div style="margin-top:22px;padding:16px;background:#fdf8ee;border-radius:12px">
+        <h2 style="margin:0 0 8px;font-size:17px">Would you review the book?</h2>
+        <p style="margin:0;font-size:14px;line-height:1.6">We’d love to hear what you think. Just reply to this email with what you enjoyed or what could be better. Your feedback helps us make useful resources for children, families, teachers and therapists.</p>
+      </div>
+      <h2 style="margin:22px 0 8px;font-size:17px">About Hope Bridge Digital</h2>
+      <p style="margin:0;font-size:14px;line-height:1.6">We create calm, practical learning materials and apps for autistic children and children with speech, language and attention needs, for use at home, school and in therapy.</p>
+      <p style="margin:16px 0 0;font-size:14px"><a href="${esc(`${siteUrl}/shop`)}" style="color:#ee5a33;font-weight:700">Explore more books and resources</a> · <a href="mailto:${esc(site.email)}" style="color:#ee5a33">Contact us</a></p>`,
     ),
   });
 }

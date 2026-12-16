@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Clock, Download, LinkIcon, Mail } from "lucide-react";
+import { CheckCircle2, Clock, LinkIcon, Mail } from "lucide-react";
 import { Container, Section, emClass, h1Class } from "@/components/ui";
-import { money } from "@/lib/products";
+import { priceLabel } from "@/lib/products";
+import { site } from "@/lib/site";
 import { getDb } from "@/lib/server/db";
 import { readLinkToken } from "@/lib/server/auth";
 import { downloadLink, getCatalog } from "@/lib/server/catalog";
+import { DownloadReviewPopup } from "@/components/DownloadReviewPopup";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your order", robots: { index: false, follow: false } };
@@ -29,6 +31,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
 
   let body: React.ReactNode;
   let paid = false;
+  let free = false;
   if (!tok || tok.o !== ref) {
     body = <Notice title="This link isn't valid" text="Open your order from the button in your receipt email. If it has expired, contact us and we'll send a fresh one." />;
   } else {
@@ -41,6 +44,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       body = <Notice title="Payment not completed" text="This order hasn't been paid, so there is nothing to download yet. You haven't been charged." />;
     } else {
       paid = true;
+      free = !!order.free;
       const cat = await getCatalog();
       const items = (order.items as { id: string; title: string; price: number }[]).map((i) => {
         const p = cat.find((x) => x.id === i.id);
@@ -61,12 +65,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-lg leading-tight sm:text-xl">{i.title}</span>
-                    <span className="text-xs font-bold text-ink-soft">{i.p?.type ?? "Digital"} · {money(i.price)}</span>
+                    <span className="text-xs font-bold text-ink-soft">{i.p?.type ?? "Digital"} · {priceLabel(i.price)}</span>
                   </span>
                   {i.url ? (
-                    <a href={i.url} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-[#10201f] bg-[#7dffd0] px-5 text-sm font-extrabold no-underline shadow-[3px_3px_0_#10201f] transition hover:-translate-y-0.5">
-                      <Download size={16} strokeWidth={3} /> Download
-                    </a>
+                    <DownloadReviewPopup href={i.url} title={i.title} reviewEmail={site.email} />
                   ) : (
                     <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-[#10201f]/50 bg-white/70 px-3 py-2 text-xs font-bold"><Clock size={14} /> File coming by email</span>
                   )}
@@ -82,13 +84,13 @@ export default async function OrderPage({ params, searchParams }: Props) {
               <div className="flex justify-between gap-4"><dt>Order</dt><dd>{order.ref}</dd></div>
               <div className="flex justify-between gap-4"><dt>Date</dt><dd>{new Date(order.paidAt ?? order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd></div>
               {order.payerEmail && <div className="flex justify-between gap-4"><dt>Email</dt><dd className="truncate">{order.payerEmail}</dd></div>}
-              <div className="flex justify-between border-t-2 border-[#10201f] pt-3 font-display text-2xl"><dt>Paid</dt><dd>{money(order.total)}</dd></div>
+              <div className="flex justify-between border-t-2 border-[#10201f] pt-3 font-display text-2xl"><dt>{order.free ? "Price" : "Paid"}</dt><dd>{priceLabel(order.total)}</dd></div>
             </dl>
             <ul className="grid gap-2.5 text-sm font-semibold">
-              <li className="flex items-start gap-2.5"><Mail size={16} className="mt-0.5 shrink-0" /> A receipt with your download links was emailed to you.</li>
+              <li className="flex items-start gap-2.5"><Mail size={16} className="mt-0.5 shrink-0" /> {order.free ? "Save a copy of your file on your own device." : "A receipt with your download links was emailed to you."}</li>
               <li className="flex items-start gap-2.5"><LinkIcon size={16} className="mt-0.5 shrink-0" /> Bookmark this page. It works for 90 days.</li>
             </ul>
-            <Link href="/shop" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#10201f] bg-white px-6 font-extrabold no-underline shadow-[4px_4px_0_#10201f] transition hover:-translate-y-0.5">Keep shopping</Link>
+            <Link href="/shop" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#10201f] bg-white px-6 font-extrabold no-underline shadow-[4px_4px_0_#10201f] transition hover:-translate-y-0.5">{order.free ? "See more in the shop" : "Keep shopping"}</Link>
           </aside>
         </div>
       );
@@ -103,7 +105,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <div className="absolute bottom-0 -left-40 size-[420px] rounded-full bg-gold/25 blur-[120px]" />
         </div>
         <Container>
-          {paid && <p className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#10201f] bg-[#7dffd0] px-4 py-1.5 text-sm font-extrabold shadow-[3px_3px_0_#10201f]"><CheckCircle2 size={16} strokeWidth={3} /> Payment received</p>}
+          {paid && <p className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-[#10201f] bg-[#7dffd0] px-4 py-1.5 text-sm font-extrabold shadow-[3px_3px_0_#10201f]"><CheckCircle2 size={16} strokeWidth={3} /> {free ? "Your free download is ready" : "Payment received"}</p>}
           <h1 className={h1Class + " !text-[clamp(2.2rem,5vw,4rem)]"}>
             {paid ? <>Thank <span className={emClass}>you!</span></> : <>Your <span className={emClass}>order</span></>}
           </h1>

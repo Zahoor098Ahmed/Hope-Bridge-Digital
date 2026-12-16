@@ -17,6 +17,8 @@ export const POST = handler(async (req) => {
   const cat = await getCatalog();
   const items = ids.map((id) => cat.find((p) => p.id === id && p.active)).filter((p): p is NonNullable<typeof p> => !!p);
   if (items.length !== ids.length) throw new ApiError(400, "One of the items is no longer available.");
+  const free = items.find((p) => p.price <= 0);
+  if (free) throw new ApiError(400, `${free.title} is free. Remove it from your cart and download it from its page.`);
   // never take money for something the buyer could not download
   const noFile = items.find((p) => !p.file && !p.downloadUrl);
   if (noFile) throw new ApiError(409, `${noFile.title} is not available for download yet. Remove it from your cart to continue.`);

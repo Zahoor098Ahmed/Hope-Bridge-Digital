@@ -28,7 +28,7 @@ export default function ShopPage() {
             Books &amp; <span className={emClass}>printables</span>
           </h1>
           <p className="mt-4 max-w-[640px] text-lg font-semibold text-ink-soft">
-            Print-and-play story books that teach little words, plus token economy tools, made by our team. Add them to your cart, pay securely with PayPal and download straight away.
+            Print-and-play story books that teach little words, plus token economy tools, made by our team. Add them to your cart, pay securely with PayPal and download straight away. Free downloads need only your name and email.
           </p>
           {storeLinks.length > 0 && <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="text-sm font-extrabold">Also on</span>

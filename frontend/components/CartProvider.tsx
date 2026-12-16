@@ -59,6 +59,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch {}
     setReady(true);
   }, []);
+  // a product that became free is no longer something to pay for
+  useEffect(() => {
+    if (loaded && ready) setLines((ls) => ls.filter((l) => catalog.find((p) => p.id === l.id)?.price !== 0));
+  }, [catalog, loaded, ready]);
   useEffect(() => {
     if (ready) localStorage.setItem(KEY, JSON.stringify(lines));
   }, [lines, ready]);

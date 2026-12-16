@@ -27,6 +27,8 @@ import { prepositionEbookProducts } from "./prepositionEbooks";
 import { conjunctionEbookProducts } from "./conjunctionEbooks";
 import { adverbEbookProducts } from "./adverbEbooks";
 import { tokenKits, tokenBundle } from "./tokenKits";
+import { circleItProducts } from "./circleIt";
+import { oddOneOutProducts } from "./oddOneOut";
 import { punctuationEbookProducts } from "./punctuationEbooks";
 import { grammarPunctuationProducts } from "./grammarPunctuationBooks";
 import { grammarNounProducts, nounEbookProducts } from "./grammarNounBooks";
@@ -115,6 +117,9 @@ function subjectBundle(id: string, subject: string, ebooks: Product[], printable
 }
 
 export const BUNDLE_PRICE = 5;
+/** Free downloads that come with the website. Any other product can be made free in the admin panel (price 0). */
+const FREE_BOOKS = /^(grammar-)?(nouns|verbs)-/; // every Nouns and Verbs e-book and printable
+export const priceLabel = (n: number) => (n === 0 ? "Free" : money(n));
 export const money = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
 
 function printableBundle(subjectId: string, subject: string, printables: Product[]): Product {
@@ -147,6 +152,8 @@ function printableBundle(subjectId: string, subject: string, printables: Product
 }
 
 const storefrontProducts: Product[] = [
+  ...circleItProducts,
+  ...oddOneOutProducts,
   ...grammarPronounProducts,
   ...grammarPrepositionProducts,
   ...grammarAdverbProducts,
@@ -176,7 +183,7 @@ const storefrontProducts: Product[] = [
   ...adjectiveProducts,
   ...tokenKits,
   tokenBundle,
-].map((p): Product => ({ ...p, price: p.type === "Bundle" ? BUNDLE_PRICE : 1 })).concat([
+].map((p): Product => ({ ...p, price: p.type === "Bundle" ? BUNDLE_PRICE : FREE_BOOKS.test(p.id) ? 0 : 1 })).concat([
   subjectBundle("prepositions-ebooks", "Prepositions", prepositionEbookProducts),
   subjectBundle("pronouns-ebooks", "Pronouns", pronounEbookProducts),
   subjectBundle("verbs-ebooks", "Verbs", verbEbookProducts),
@@ -230,6 +237,14 @@ export const retiredProducts = [
 /** Token economy kits (and their set) have their own tab in the shop. */
 export const isTokenEconomy = (p: Pick<Product, "id">) => p.id.startsWith("tokens-");
 
+/** "Circle It!" has its own category in the shop. */
+export const isCircleIt = (p: Pick<Product, "id">) => p.id.startsWith("circle-it");
+
+export type ShopType = ProductType | "All" | "Free" | "Grammar" | "Circle It" | "Odd One Out";
+
+/** "Odd One Out!" has its own category in the shop. */
+export const isOddOneOut = (p: Pick<Product, "id">) => p.id.startsWith("odd-one-out");
+
 export type BundleFilter = "all" | "ebooks" | "printables";
 
 export function matchesBundleFilter(p: Product, filter: BundleFilter) {
@@ -240,7 +255,11 @@ export function matchesBundleFilter(p: Product, filter: BundleFilter) {
   return filter === "ebooks" ? ebook && !printable : printable && !ebook;
 }
 
-export function matchesShopType(p: Product, type: ProductType | "All") {
+export function matchesShopType(p: Product, type: ShopType) {
+  if (type === "Grammar") return (p.type === "eBook" || p.type === "Printable") && !isCircleIt(p) && !isOddOneOut(p) && !isTokenEconomy(p);
+  if (type === "Circle It") return isCircleIt(p);
+  if (type === "Odd One Out") return isOddOneOut(p);
+  if (type === "Free") return p.price === 0;
   if (p.type === "Bundle" || type === "Bundle") return p.type === type;
   if (type === "All") return !p.paper?.alt; // one paper size of each kit
   if (type === "Token Economy") return p.type === type || isTokenEconomy(p);
@@ -284,4 +303,13 @@ export function detailsOf(p: Product): ProductDetail {
       faq: commonFaq,
     }
   );
+}
+
+/** The grammar topics, in the order they appear in the shop. */
+export const GRAMMAR_TOPICS = ["Nouns", "Verbs", "Pronouns", "Adjectives", "Adverbs", "Prepositions", "Conjunctions", "Interjections", "Articles", "Punctuation", "Capitalization", "Apostrophe", "Singular & Plural", "Subject–Verb Agreement"];
+
+/** The topic comes from the title ("Nouns: Common", "Verbs Complete Set"), so admin products named that way are sorted too. */
+export function topicOf(p: Product) {
+  const start = p.title.split(/:| Complete/)[0].trim();
+  return isTokenEconomy(p) ? undefined : GRAMMAR_TOPICS.find((t) => t === start);
 }

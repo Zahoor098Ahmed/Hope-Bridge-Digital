@@ -332,7 +332,7 @@ function Overview({ data, status, go, products }: { data: Data; status: Status |
             <ul className="divide-y divide-[#10201f]/10">
               {data.orders.slice(0, 5).map((o) => (
                 <li key={o._id} className="flex items-center gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 flex-1"><b className="block">{o.ref}</b><span className="block truncate text-[#10201f]/60">{(o.items as Row[]).map((i) => i.title).join(", ")}</span></span>
+                  <span className="min-w-0 flex-1"><b className="block">{o.ref}</b><span className="block truncate text-[#10201f]/60">{o.buyerName || o.payerName || ""}{(o.buyerEmail || o.payerEmail) ? ` · ${o.buyerEmail || o.payerEmail}` : ""}</span><span className="block truncate text-[#10201f]/60">{(o.items as Row[]).map((i) => i.title).join(", ")}</span></span>
                   <Pill tone={o.status === "paid" ? "#c8f7e1" : "#fdeeb4"}>{o.status}</Pill>
                   <b>{money(o.total)}</b>
                 </li>
@@ -413,14 +413,14 @@ function Orders({ rows }: { rows: Row[] }) {
   const [q, setQ] = useState("");
   const [f, setF] = useState<"all" | "paid" | "review" | "pending">("all");
   const [open, setOpen] = useState<string | null>(null);
-  const list = rows.filter((o) => (f === "all" || o.status === f) && (o.ref + (o.payerEmail || "") + (o.items as Row[]).map((i) => i.title).join(" ")).toLowerCase().includes(q.toLowerCase()));
+  const list = rows.filter((o) => (f === "all" || o.status === f) && (o.ref + (o.buyerName || o.payerName || "") + (o.buyerEmail || o.payerEmail || "") + (o.items as Row[]).map((i) => i.title).join(" ")).toLowerCase().includes(q.toLowerCase()));
   return (
     <div>
       <Toolbar q={q} setQ={setQ}>
         <div className="flex gap-1.5">
           {(["all", "paid", "review", "pending"] as const).map((x) => <button key={x} onClick={() => setF(x)} className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold capitalize ${f === x ? "bg-[#10201f] text-white" : "border border-[#10201f]/20 bg-white"}`}>{x}</button>)}
         </div>
-        <button onClick={() => csv("orders.csv", [["Order", "Date", "Status", "Total", "Buyer", "Items"], ...list.map((o) => [o.ref, fmt(o.createdAt), o.status, o.total, o.payerEmail || "", (o.items as Row[]).map((i) => i.title).join("; ")])])} className="ml-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#10201f]/20 bg-white px-3 text-sm font-bold"><Download size={15} /> Export CSV</button>
+        <button onClick={() => csv("orders.csv", [["Order", "Date", "Status", "Total", "Name", "Email", "Items"], ...list.map((o) => [o.ref, fmt(o.createdAt), o.free ? "free download" : o.status, o.total, o.buyerName || o.payerName || "", o.buyerEmail || o.payerEmail || "", (o.items as Row[]).map((i) => i.title).join("; ")])])} className="ml-auto inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#10201f]/20 bg-white px-3 text-sm font-bold"><Download size={15} /> Export CSV</button>
       </Toolbar>
       <div className={`${card} overflow-x-auto`}>
         {!list.length ? <Empty icon={ShoppingBag} title="No orders" text="Orders appear here after a PayPal checkout." /> : (
@@ -431,14 +431,14 @@ function Orders({ rows }: { rows: Row[] }) {
                 <tr key={o._id} onClick={() => setOpen(open === o._id ? null : o._id)} className="cursor-pointer border-t border-[#10201f]/10 align-top hover:bg-[#fdf8ee]/60">
                   <td className="px-4 py-3 font-bold">{o.ref}</td>
                   <td className="px-4 py-3">{fmt(o.createdAt)}</td>
-                  <td className="px-4 py-3">{o.payerEmail ? <>{o.payerName && <span className="block font-bold">{o.payerName}</span>}<span className="text-[#1b3b3f]">{o.payerEmail}</span></> : <span className="opacity-40">—</span>}</td>
+                  <td className="px-4 py-3">{(o.buyerEmail || o.payerEmail) ? <><span className="block font-bold">{o.buyerName || o.payerName || "—"}</span><span className="text-[#1b3b3f]">{o.buyerEmail || o.payerEmail}</span></> : <span className="opacity-40">—</span>}</td>
                   <td className="px-4 py-3">{open === o._id ? (
                     <div className="grid gap-1.5">
                       <ul className="grid gap-1">{(o.items as Row[]).map((i) => <li key={i.id}>{i.title} · {money(i.price)}{(o.dl as Record<string, number> | undefined)?.[i.id] ? <span className="ml-1.5 text-xs font-bold text-[#0f7a5a]">downloaded {(o.dl as Record<string, number>)[i.id]}×</span> : null}</li>)}</ul>
                       {o.viewUrl ? <a href={String(o.viewUrl)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex w-fit items-center gap-1 text-xs font-extrabold underline underline-offset-4">Open buyer order page <ArrowUpRight size={12} /></a> : null}
                     </div>
                   ) : `${(o.items as Row[]).length} item${(o.items as Row[]).length === 1 ? "" : "s"}`}</td>
-                  <td className="px-4 py-3"><Pill tone={o.status === "paid" ? "#c8f7e1" : "#fdeeb4"}>{o.status}</Pill></td>
+                  <td className="px-4 py-3"><Pill tone={o.status === "paid" ? "#c8f7e1" : "#fdeeb4"}>{o.free ? "free download" : o.status}</Pill></td>
                   <td className="px-4 py-3 font-bold">{money(o.total)}</td>
                 </tr>
               ))}
@@ -507,7 +507,7 @@ function Products({ prods, reload, flash }: { prods: Prod[]; reload: () => Promi
                 <p className="truncate font-bold">{p.title}</p>
                 <div className="mt-1 flex flex-wrap gap-1.5"><Pill tone="#e4deff">{p.type}</Pill>{p.custom && <Pill tone="#c8f7e1">Added by you</Pill>}{p.featured && <Pill tone="#ffe45e">Featured</Pill>}{p.deleted ? <Pill tone="#ffe3cf">Deleted</Pill> : !p.active && <Pill tone="#ffe3cf">Hidden</Pill>}</div>
               </div>
-              <b className="font-display text-xl">{money(p.price)}</b>
+              <b className="font-display text-xl">{p.price === 0 ? "Free" : money(p.price)}</b>
             </div>
             <p className="mb-3 line-clamp-2 text-sm font-semibold text-[#10201f]/65">{p.blurb}</p>
             <p className="mb-4 text-xs font-bold text-[#10201f]/50">{p.file ? `✓ File: ${p.file.name}` : p.downloadUrl ? "✓ Download link set" : "⚠ No download file yet"} · Sold on: {["Here", ...Object.keys(p.sold).map((k) => ({ etsy: "Etsy", gumroad: "Gumroad", tpt: "TpT" }[k] ?? k))].join(", ")}</p>
@@ -766,7 +766,7 @@ function ProductEditor({ p: init, isNew, onClose, onSaved }: { p: Prod; isNew: b
               <L t="Title"><input required value={p.title} onChange={(e) => set({ title: e.target.value })} className={field} /></L>
               <div className="grid grid-cols-2 gap-3">
                 <L t="Type"><select value={p.type} onChange={(e) => set({ type: e.target.value as Prod["type"] })} className={field}><option>eBook</option><option>Printable</option><option>Token Economy</option><option>Bundle</option></select></L>
-                <L t="Price (USD)"><input type="number" step="0.01" min="0" required readOnly={p.type === "Bundle"} value={p.type === "Bundle" ? BUNDLE_PRICE : p.price} onChange={(e) => set({ price: Number(e.target.value) })} className={field} /></L>
+                <L t="Price (USD)" hint="0 = free download"><input type="number" step="0.01" min="0" required readOnly={p.type === "Bundle"} value={p.type === "Bundle" ? BUNDLE_PRICE : p.price} onChange={(e) => set({ price: Number(e.target.value) })} className={field} /></L>
               </div>
               <L t="Short description" hint="Shown on the product card."><textarea rows={2} value={p.blurb} onChange={(e) => set({ blurb: e.target.value })} className={`${field} py-2`} /></L>
               <div className="grid grid-cols-2 gap-3">

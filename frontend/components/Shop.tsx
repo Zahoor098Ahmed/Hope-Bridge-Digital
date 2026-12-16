@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Check, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, Loader2, Pause, Play, Printer } from "lucide-react";
-import { matchesBundleFilter, matchesShopType, money, platforms, platformsOf, storeLinks, type BundleFilter, type Platform, type Product, type ProductType } from "@/lib/products";
+import { BookOpen, Check, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight, Download, LayoutGrid, Loader2, Pause, Play, Printer } from "lucide-react";
+import { matchesBundleFilter, matchesShopType, money, priceLabel, platforms, platformsOf, storeLinks, type BundleFilter, type Platform, type Product, type ShopType } from "@/lib/products";
 import { useCart, useLiveProduct } from "./CartProvider";
 import { newSeed, shuffled } from "@/lib/shuffle";
 
-const FILTERS: ("All" | ProductType)[] = ["All", "eBook", "Printable", "Token Economy", "Bundle"];
+const FILTERS: ShopType[] = ["All", "Grammar", "Circle It", "Odd One Out", "Token Economy", "Bundle", "Free"];
 const card = "border-2 border-[#10201f] text-[#10201f]";
 
 export function PlatformPill({ p, active, onClick }: { p: Platform; active?: boolean; onClick?: () => void }) {
@@ -183,15 +183,19 @@ export function ProductCard({ p: p0, i, on }: { p: Product; i: number; on: boole
       )}
 
       <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-        <span className="font-display text-[1.5rem] leading-none">{money(p.price)}</span>
-        <button
+        <span className="font-display text-[1.5rem] leading-none">{priceLabel(p.price)}</span>
+        {p.price === 0 ? (
+          <Link href={`/shop/${p.id}`} className="inline-flex min-h-10 items-center gap-2 rounded-[10px] bg-[#ff6b4a] px-4 text-sm font-extrabold text-white no-underline transition-[translate] duration-300 hover:-translate-y-0.5">
+            <Download size={16} /> Get it free
+          </Link>
+        ) : <button
           type="button"
           onClick={onAdd}
           className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-[10px] px-4 text-sm font-extrabold transition-[translate,background-color] duration-300 hover:-translate-y-0.5 active:translate-y-0 ${inCart ? "bg-[#7dffd0] text-[#10201f]" : "bg-[#10201f] text-white"}`}
         >
           {inCart ? <Check size={16} strokeWidth={3} /> : <ShoppingBag size={16} />}
           <span key={String(flash || inCart)} className={flash ? "motion-safe:animate-[ae-pop_.4s_ease-out]" : ""}>{inCart ? (flash ? "Added!" : "View cart") : "Add to cart"}</span>
-        </button>
+        </button>}
       </div>
     </article>
   );
@@ -331,6 +335,14 @@ export function Shop({ limit }: { limit?: number } = {}) {
   useEffect(() => setSeed(newSeed()), []);
   const filtered = shown.filter((p) => matchesShopType(p, f) && (f !== "Bundle" || matchesBundleFilter(p, bundleFilter)));
   const list = f === "Bundle" ? filtered : (f === "All" ? shuffled(filtered, seed) : filtered).slice(0, limit ?? 99);
+  // these two categories hold both kinds, so each kind gets its own heading
+  const groups: [title: string, items: Product[]][] =
+    f === "Circle It" || f === "Odd One Out"
+      ? [
+          [`${f} e-books`, filtered.filter((p) => p.type === "eBook").slice(0, limit ?? 99)],
+          [`${f} printables`, filtered.filter((p) => p.type === "Printable").slice(0, limit ?? 99)],
+        ]
+      : [["", list]];
 
   return (
     <div ref={ref}>
@@ -361,7 +373,7 @@ export function Shop({ limit }: { limit?: number } = {}) {
             onClick={() => setF(x)}
             className={`cursor-pointer rounded-full border-2 border-[#10201f] px-4 py-1.5 text-sm font-extrabold transition ${f === x ? "bg-[#10201f] text-white shadow-[3px_3px_0_rgba(16,32,31,0.3)]" : "bg-white text-[#10201f] hover:-translate-y-0.5"}`}
           >
-            {x === "All" ? "All products" : x === "Token Economy" ? "Token Economy" : x + "s"}
+            {x === "All" ? "All products" : x === "Free" ? "Free downloads" : x === "Grammar" || x === "Token Economy" || x === "Circle It" || x === "Odd One Out" ? x : x + "s"}
           </button>
         ))}
       </div>
@@ -378,11 +390,16 @@ export function Shop({ limit }: { limit?: number } = {}) {
         <div className={loaded ? "" : "invisible"}><BundleShowcase bundles={shown.filter((p) => p.type === "Bundle")} /></div>
       )}
 
-      <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${loaded ? "" : "invisible"}`}>
-        {list.map((p, i) => (
-          <ProductCard key={p.id} p={p} i={i} on={on} />
-        ))}
-      </div>
+      {groups.map(([title, items]) => (
+        <div key={title || "products"} className={`${title ? "mb-10 last-of-type:mb-0" : ""} ${loaded ? "" : "invisible"}`}>
+          {title && items.length > 0 && <h3 className="mb-5 border-b-2 border-[#10201f] pb-2 font-display text-2xl">{title}</h3>}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {items.map((p, i) => (
+              <ProductCard key={p.id} p={p} i={i} on={on} />
+            ))}
+          </div>
+        </div>
+      ))}
       {limit && (
         <div className="mt-8 text-center">
           <Link href="/shop" className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-[#10201f] bg-[#10201f] px-7 font-extrabold text-white no-underline shadow-[4px_4px_0_rgba(16,32,31,0.3)] transition hover:-translate-y-0.5">

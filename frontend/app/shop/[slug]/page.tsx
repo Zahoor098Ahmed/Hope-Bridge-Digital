@@ -41,6 +41,11 @@ const bundleSteps = [
   ["Download your files", "Open your download link after checkout."],
   ["Unzip and explore", "Open the included files to start using the resources."],
 ];
+const freeSteps = [
+  ["Enter your name and email", "No payment and no account needed."],
+  ["Download instantly", "Your download page opens straight away."],
+  ["Open and start", "Open the file, then print it or read it together."],
+];
 const tints = ["#fde1f8", "#b3fbff", "#fdeeb4", "#e4deff", "#ffdcc7"];
 
 export default async function ProductPage({ params }: Props) {
@@ -231,9 +236,9 @@ export default async function ProductPage({ params }: Props) {
 
       <Section>
         <Container>
-          <SectionHead kicker="How it works" title={isBundle ? <>How to <span className={emClass}>use your bundle</span></> : p.look === "screen" ? <>From checkout to <span className={emClass}>story time</span></> : <>From checkout to <span className={emClass}>your fridge door</span></>} />
+          <SectionHead kicker="How it works" title={isBundle ? <>How to <span className={emClass}>use your bundle</span></> : p.look === "screen" ? <>{p.price === 0 ? "From download to" : "From checkout to"} <span className={emClass}>story time</span></> : <>{p.price === 0 ? "From download to" : "From checkout to"} <span className={emClass}>your fridge door</span></>} />
           <ol className="grid gap-6 md:grid-cols-3">
-            {(p.type === "Bundle" ? bundleSteps : p.look === "screen" ? screenSteps : steps).map(([t, x], i) => (
+            {(p.price === 0 ? freeSteps : p.type === "Bundle" ? bundleSteps : p.look === "screen" ? screenSteps : steps).map(([t, x], i) => (
               <Reveal key={t} delay={i * 90}>
                 <li className="relative h-full rounded-[26px] border-2 border-[#10201f] p-6 pt-9 shadow-[4px_4px_0_#10201f]" style={{ background: tints[i] }}>
                   <span className="absolute -top-4 left-5 grid size-10 place-items-center rounded-full border-2 border-[#10201f] bg-[#ff6b4a] font-display text-lg text-white">{i + 1}</span>
@@ -256,7 +261,7 @@ export default async function ProductPage({ params }: Props) {
                   {f.q}
                   <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-[#10201f] bg-white text-lg transition group-open:rotate-45">+</span>
                 </summary>
-                <p className="motion-safe:animate-swap-in pb-5 font-medium text-[#1b3b3f]">{f.a}</p>
+                <p className="motion-safe:animate-swap-in pb-5 font-medium text-[#1b3b3f]">{p.price === 0 ? f.a.replace(/After checkout/g, "After you enter your name and email") : f.a}</p>
               </details>
             ))}
           </div>

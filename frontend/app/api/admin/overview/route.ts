@@ -10,7 +10,7 @@ export const GET = handler(async () => {
     db.collection("contacts").find().sort({ createdAt: -1 }).limit(200).toArray(),
     db.collection("subscribers").find().sort({ createdAt: -1 }).limit(500).toArray(),
     db.collection("orders").find().sort({ createdAt: -1 }).limit(200).toArray(),
-    db.collection("orders").aggregate([{ $match: { status: "paid" } }, { $group: { _id: null, revenue: { $sum: "$total" }, count: { $sum: 1 } } }]).toArray(),
+    db.collection("orders").aggregate([{ $match: { status: "paid", total: { $gt: 0 } } }, { $group: { _id: null, revenue: { $sum: "$total" }, count: { $sum: 1 } } }]).toArray(),
   ]);
   const clean = <T extends { _id: unknown }>(r: T[]) => r.map((x) => ({ ...x, _id: String(x._id) }));
   return ok({
