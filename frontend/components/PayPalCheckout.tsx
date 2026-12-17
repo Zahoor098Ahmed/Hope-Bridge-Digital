@@ -158,7 +158,7 @@ export function PayPalCheckout({ ids, buyer, validate, onPaid }: { ids: string[]
           <div className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-[#10201f]/50 bg-[#ff6b4a]/50 font-extrabold text-white"><Lock size={16} /> Pay by card</div>
         </div>
         <p role="status" className="mt-4 rounded-xl border-2 border-dashed border-[#10201f]/40 p-3 text-xs font-bold">
-          Payments are switched off until the PayPal keys are added to <code>.env.local</code>. Add <code>NEXT_PUBLIC_PAYPAL_CLIENT_ID</code> and <code>PAYPAL_CLIENT_SECRET</code>, then restart the site.
+          Payments coming soon
         </p>
       </div>
     );
